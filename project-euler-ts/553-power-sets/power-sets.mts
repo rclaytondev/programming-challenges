@@ -67,17 +67,21 @@ export const connectedGraphs = Utils.memoize((upperBound: bigint, modulo: bigint
 	return BigintMath.generalizedModulo(all - disconnected, modulo);
 });
 
+export const notFullConnnectedGraphs = (upperBound: bigint, minSize: bigint, modulo: bigint = 1_000_000_007n): bigint => {
+	if(minSize >= upperBound) { return 0n; }
+	return (
+		binomial(upperBound, minSize) * fullConnectedGraphs(minSize, modulo)
+		+ notFullConnnectedGraphs(upperBound, minSize + 1n, modulo)
+	) % modulo;
+};
+
 export const fullConnectedGraphs = Utils.memoize((upperBound: bigint, modulo: bigint = 1_000_000_007n) => {
 	calls ++;
 	if(upperBound <= 0) { throw new Error("Unimplemented."); }
 	if(upperBound === 1n) { return 1n; }
 
 	const all = connectedGraphs(upperBound, modulo);
-	let notFull = 0n;
-	for(let size = 1n; size < upperBound; size ++) {
-		notFull += binomial(upperBound, size) * fullConnectedGraphs(size, modulo);
-		notFull %= modulo;
-	}
+	const notFull = notFullConnnectedGraphs(upperBound, 1n, modulo);
 	return BigintMath.generalizedModulo(all - notFull, modulo);
 });
 
