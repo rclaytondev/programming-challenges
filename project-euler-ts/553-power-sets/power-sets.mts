@@ -81,7 +81,7 @@ export const fullConnectedGraphs = Utils.memoize((upperBound: bigint, modulo: bi
 	return BigintMath.generalizedModulo(all - notFull, modulo);
 });
 
-console.time();
-console.log(graphsWithComponents(200n, 10n));
-console.timeEnd();
-debugger;
+// console.time();
+// console.log(graphsWithComponents(200n, 10n));
+// console.timeEnd();
+// debugger;
