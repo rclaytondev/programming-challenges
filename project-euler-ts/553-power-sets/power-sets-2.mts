@@ -21,7 +21,7 @@ export const graphsWithComponents = (upperBound: bigint, components: bigint) => 
 	}
 	else {
 		let count = 0n;
-		for(let smallestElem = 1n; smallestElem <= upperBound; smallestElem ++) {
+		for(let smallestElem = 1n; smallestElem + (components - 1n) <= upperBound; smallestElem ++) {
 			count += graphsContaining1(upperBound - smallestElem + 1n, components);
 		}
 		return count;
@@ -35,7 +35,7 @@ export const graphsContaining1 = (upperBound: bigint, components: bigint) => {
 	- The union of the sets in A contains 1.
 	*/
 	let count = 0n;
-	for(let componentUnionSize = 1n; componentUnionSize <= upperBound; componentUnionSize ++) {
+	for(let componentUnionSize = 1n; componentUnionSize + (components - 1n) <= upperBound; componentUnionSize ++) {
 		const componentUnionChoices = binomial(upperBound - 1n, componentUnionSize - 1n);
 		const componentChoices = fullConnectedGraphs(componentUnionSize);
 		const remainingChoices = graphsWithComponents(upperBound - componentUnionSize, components - 1n);
