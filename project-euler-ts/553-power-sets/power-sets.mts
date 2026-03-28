@@ -33,6 +33,7 @@ export const graphsWithComponents = Utils.memoize((upperBound: bigint, numCompon
 });
 
 export const graphsWithSmallestComponent = Utils.memoize((upperBound: bigint, numComponents: bigint, smallestComponentUnion: bigint, modulo: bigint) => {
+	calls ++;
 	let result = 0n;
 	for(let componentsWithSize = 1n; componentsWithSize <= numComponents; componentsWithSize ++) {
 		if(smallestComponentUnion * componentsWithSize + (smallestComponentUnion + 1n) * (numComponents - componentsWithSize) > upperBound) {
@@ -82,6 +83,6 @@ export const fullConnectedGraphs = Utils.memoize((upperBound: bigint, modulo: bi
 });
 
 // console.time();
-// console.log(graphsWithComponents(200n, 10n));
+// console.log(graphsWithComponents(300n, 10n));
 // console.timeEnd();
 // debugger;

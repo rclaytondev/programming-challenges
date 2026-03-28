@@ -2,8 +2,10 @@ import { BigintMath } from "../../utils-ts/modules/math/BigintMath.mjs";
 import { Utils } from "../../utils-ts/modules/Utils.mjs";
 
 const binomial = Utils.memoize(BigintMath.binomial);
+let calls = 0;
 
-export const graphsWithComponents = (upperBound: bigint, components: bigint, modulo: bigint) => {
+export const graphsWithComponents = Utils.memoize((upperBound: bigint, components: bigint, modulo: bigint) => {
+	calls ++;
 	/*
 	Returns the number of elements A in P(P({1, 2, ... `upperBound`})) such that the graph for A has `components` components.
 	*/
@@ -29,9 +31,10 @@ export const graphsWithComponents = (upperBound: bigint, components: bigint, mod
 		}
 		return count;
 	}
-};
+});
 
-export const graphsContaining1 = (upperBound: bigint, components: bigint, modulo: bigint) => {
+export const graphsContaining1 = Utils.memoize((upperBound: bigint, components: bigint, modulo: bigint) => {
+	calls ++;
 	/*
 	Returns the number of elements A in P(P({1, 2, ... `upperBound`})) such that:
 	- The graph for A has `components` components.
@@ -47,9 +50,10 @@ export const graphsContaining1 = (upperBound: bigint, components: bigint, modulo
 		count %= modulo;
 	}
 	return count;
-};
+});
 
-export const fullConnectedGraphs = (upperBound: bigint, modulo: bigint) => {
+export const fullConnectedGraphs = Utils.memoize((upperBound: bigint, modulo: bigint) => {
+	calls ++;
 	/*
 	Returns the number of elements A in P(P({1, 2, ... `upperBound`})) such that:
 	- The graph for A is connected
@@ -65,4 +69,9 @@ export const fullConnectedGraphs = (upperBound: bigint, modulo: bigint) => {
 		notFull %= modulo;
 	}
 	return BigintMath.generalizedModulo(connected - notFull, modulo);
-};
+});
+
+console.time();
+console.log(graphsWithComponents(300n, 10n, 1_000_000_007n));
+console.timeEnd();
+debugger;
