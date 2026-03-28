@@ -4,12 +4,12 @@ import { Utils } from "../../utils-ts/modules/Utils.mjs";
 const binomial = Utils.memoize(BigintMath.binomial);
 let calls = 0;
 
-export const graphsWithComponents = Utils.memoize((upperBound: bigint, components: bigint, modulo: bigint) => {
+export const graphsWithComponents = Utils.memoize((upperBound: bigint, components: bigint, modulo: bigint): bigint => {
 	calls ++;
 	/*
 	Returns the number of elements A in P(P({1, 2, ... `upperBound`})) such that the graph for A has `components` components.
 	*/
-	if(upperBound <= 0n) { return 0n; }
+	if(upperBound <= 0n || components > upperBound) { return 0n; }
 
 	if(components === 1n) {
 		if(upperBound === 1n) { return 1n; }
@@ -24,12 +24,10 @@ export const graphsWithComponents = Utils.memoize((upperBound: bigint, component
 		return BigintMath.generalizedModulo(all - disconnected, modulo);
 	}
 	else {
-		let count = 0n;
-		for(let smallestElem = 1n; smallestElem + (components - 1n) <= upperBound; smallestElem ++) {
-			count += graphsContaining1(upperBound - smallestElem + 1n, components, modulo);
-			count %= modulo;
-		}
-		return count;
+		return (
+			graphsContaining1(upperBound, components, modulo)
+			+ graphsWithComponents(upperBound - 1n, components, modulo)
+		) % modulo;
 	}
 });
 
