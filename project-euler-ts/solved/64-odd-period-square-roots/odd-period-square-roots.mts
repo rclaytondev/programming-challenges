@@ -44,6 +44,16 @@ export class SqrtPlusRational {
 			this.denominator / gcd,
 		);
 	}
+	simplifySqrt() {
+		const factorization = MathUtils.factorize(this.numberInSqrt);
+		let newInSqrt = 1;
+		let newCoef = 1;
+		for(const [prime, exponent] of factorization) {
+			newInSqrt *= prime ** (exponent % 2);
+			newCoef *= prime ** Math.floor(prime / 2);
+		}
+		return new SqrtPlusRational(newInSqrt, newCoef, this.rationalPart, this.denominator).simplify();
+	}
 
 	add(sqrtPlusRational: SqrtPlusRational) {
 		if(this.numberInSqrt !== sqrtPlusRational.numberInSqrt) {
@@ -121,14 +131,29 @@ export class SqrtPlusRational {
 		return this.multiply(this);
 	}
 
-	equals(sqrtPlusRational: SqrtPlusRational) {
-		if(sqrtPlusRational.numberInSqrt !== this.numberInSqrt) {
-			throw new Error("Comparing SqrtPlusRationals with different values under the square root is not currently suppored.");
-		}
-		return (
-			new Rational(this.sqrtCoefficient, this.denominator).equals(new Rational(sqrtPlusRational.sqrtCoefficient, sqrtPlusRational.denominator))
-			&& new Rational(this.rationalPart, this.denominator).equals(new Rational(sqrtPlusRational.rationalPart, sqrtPlusRational.denominator))
+	isRational() {
+		return this.sqrtCoefficient === 0 || Math.floor(Math.sqrt(this.numberInSqrt)) ** 2 === this.numberInSqrt;
+	}
+	toRational() {
+		return new Rational(
+			this.sqrtCoefficient * Math.floor(Math.sqrt(this.numberInSqrt)) + this.rationalPart,
+			this.denominator,
 		);
+	}
+	equals(sqrtPlusRational: SqrtPlusRational) {
+		const num1 = this.simplifySqrt();
+		const num2 = sqrtPlusRational.simplifySqrt();
+		const rational1 = num1.isRational();
+		const rational2 = num2.isRational();
+		if(rational1 && rational2) {
+			return num1.toRational().equals(num2.toRational());
+		}
+		else if(rational1 !== rational2) { return false; }
+
+		const sameSqrt = num1.sqrtCoefficient === num2.sqrtCoefficient;
+		const sameCoef = new Rational(this.sqrtCoefficient, this.denominator).equals(new Rational(sqrtPlusRational.sqrtCoefficient, sqrtPlusRational.denominator));
+		const sameRational = new Rational(this.rationalPart, this.denominator).equals(new Rational(sqrtPlusRational.rationalPart, sqrtPlusRational.denominator));
+		return (sameSqrt && sameCoef && sameRational);
 	}
 
 	isInteger() {
