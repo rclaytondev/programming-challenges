@@ -17,7 +17,7 @@ export class SqrtPlusRational {
 		return (this.sqrtCoefficient * Math.sqrt(this.numberInSqrt) + this.rationalPart) / this.denominator;
 	}
 	toString() {
-		const firstTerm = (this.sqrtCoefficient === 1) ? `sqrt(${this.numberInSqrt})` : `(${this.sqrtCoefficient}sqrt(${this.numberInSqrt})`;
+		const firstTerm = (this.sqrtCoefficient === 1) ? `sqrt(${this.numberInSqrt})` : `${this.sqrtCoefficient}sqrt(${this.numberInSqrt})`;
 		const numerator = (
 			(this.rationalPart === 0) ? firstTerm
 			: (this.rationalPart < 0) ? `${firstTerm} - ${-this.rationalPart}`

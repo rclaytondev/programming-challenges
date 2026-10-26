@@ -39,7 +39,10 @@ module.exports = {
 		],
 		"@typescript-eslint/no-unused-vars": [
 			"error",
-			{ "argsIgnorePattern": "^_"}
+			{
+				"argsIgnorePattern": "^_",
+				"destructuredArrayIgnorePattern": "^_",
+			}
 		],
 		"no-multi-spaces": ["error"],
 		"comma-dangle": ["error", "always-multiline"],

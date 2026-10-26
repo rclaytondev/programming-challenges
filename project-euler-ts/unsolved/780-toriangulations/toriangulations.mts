@@ -18,6 +18,8 @@ export abstract class Toriangulation {
 
 	abstract getDisplayText(): string;
 	abstract getTriangles(): number;
+	abstract widthSq(): SqrtPlusRational;
+	abstract heightSq(): SqrtPlusRational;
 }
 
 export class DifferentYToriangulation extends Toriangulation {
@@ -48,11 +50,21 @@ export class DifferentYToriangulation extends Toriangulation {
 	getTriangles() {
 		return Math.abs(this.triangles);
 	}
+
+	widthSq() {
+		const [_xStep, x1, _x2] = Problem780.getXStep(this.y1, this.y2, this.xSign, this.triangles);
+		return x1.squared().addInteger(this.y1 * this.y1);
+	}
+	heightSq() {
+		const [_xStep, _x1, x2] = Problem780.getXStep(this.y1, this.y2, this.xSign, this.triangles);
+		return x2.squared().addInteger(this.y1 ** 2);
+	}
 }
 
 export class TrivialToriangulation extends Toriangulation {
 	rowLength: number;
 	rows: number;
+	rotate90: boolean;
 
 	constructor(rowLength: number, rows: number, rotate90: boolean = false) {
 		const offsets = ((rows % 2 === 0)
@@ -77,6 +89,7 @@ export class TrivialToriangulation extends Toriangulation {
 		}
 		this.rowLength = rowLength;
 		this.rows = rows;
+		this.rotate90 = rotate90;
 	}
 
 	getDisplayText(): string {
@@ -84,6 +97,23 @@ export class TrivialToriangulation extends Toriangulation {
 	}
 	getTriangles() {
 		return 2 * this.rowLength * this.rows;
+	}
+
+	widthSq() {
+		if(this.rotate90) {
+			return new SqrtPlusRational(1, 0, 3 * this.rows ** 2, 4);
+		}
+		else {
+			return new SqrtPlusRational(1, 0, this.rowLength ** 2, 1);
+		}
+	}
+	heightSq() {
+		if(this.rotate90) {
+			return new SqrtPlusRational(1, 0, this.rowLength ** 2, 1);
+		}
+		else {
+			return new SqrtPlusRational(1, 0, 3 * this.rows ** 2, 4);
+		}
 	}
 }
 

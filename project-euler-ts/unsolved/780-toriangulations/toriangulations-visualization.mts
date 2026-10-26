@@ -1,6 +1,7 @@
 import { CanvasIO } from "../../../utils-ts/modules/CanvasIO.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
+import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 import { Problem780, Toriangulation } from "./toriangulations.mjs";
 
 export class Problem780Visualizer {
@@ -112,20 +113,47 @@ export class Problem780Visualizer {
 		document.body.appendChild(group.render());
 	}
 	static groupBySize(toriangulations: Toriangulation[], label: string) {
-		const bySize = new Map<number, ToriangulationGroup>();
+		const bySize = new Map<number, Toriangulation[]>();
 		for(const toriangulation of toriangulations) {
 			const triangles = toriangulation.getTriangles();
 			if(bySize.has(triangles)) {
-				bySize.get(triangles)!.elements.push(toriangulation);
+				bySize.get(triangles)!.push(toriangulation);
 			}
 			else {
-				const group = new ToriangulationGroup([toriangulation], `Toriangulations with ${triangles} triangles`);
-				bySize.set(triangles, group);
+				bySize.set(triangles, [toriangulation]);
 			}
 		}
 
 		return new ToriangulationGroup(
-			[...bySize.keys()].sort((a, b) => a - b).map(size => bySize.get(size)!),
+			[...bySize.keys()].sort((a, b) => a - b).map(size => 
+				Problem780Visualizer.groupByDimensions(bySize.get(size)!, `Toriangulations with ${size} triangles`),
+			),
+			label,
+		);
+	}
+	static groupByDimensions(toriangulations: Toriangulation[], label: string) {
+		type Dimensions = { widthSq: SqrtPlusRational, heightSq: SqrtPlusRational };
+		const byDimensions = new Map<Dimensions, Toriangulation[]>();
+		outerLoop: for(const toriangulation of toriangulations) {
+			const widthSq = toriangulation.widthSq();
+			const heightSq = toriangulation.heightSq();
+			for(const [dimensions, group] of byDimensions) {
+				if(widthSq.equals(dimensions.widthSq) && heightSq.equals(dimensions.heightSq)) {
+					group.push(toriangulation);
+					continue outerLoop;
+				}
+			}
+
+			byDimensions.set({ widthSq, heightSq }, [toriangulation]);
+		}
+
+		return new ToriangulationGroup(
+			[...byDimensions]
+			.sort(([_d1, group1], [_d2, group2]) => group1.length - group2.length)
+			.map(([{ widthSq, heightSq }, group]) => new ToriangulationGroup(
+				group,
+				`Width^2 = ${widthSq}, Height^2 = ${heightSq}`,
+			)),
 			label,
 		);
 	}
@@ -197,4 +225,4 @@ export class ToriangulationGroup {
 	}
 }
 
-Problem780Visualizer.visualizeAll(6, "upper-bound");
+Problem780Visualizer.visualizeAll(100, "upper-bound");
