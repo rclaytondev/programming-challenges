@@ -106,6 +106,20 @@ export class SqrtPlusRational {
 			this.denominator * rational.denominator,
 		);
 	}
+	multiply(other: SqrtPlusRational) {
+		if(other.numberInSqrt !== this.numberInSqrt) {
+			throw new Error(`Cannot multiply two SqrtPlusRationals with different numbers under the square root (${this.numberInSqrt} vs ${other.numberInSqrt})`);
+		}
+		return new SqrtPlusRational(
+			this.numberInSqrt,
+			this.sqrtCoefficient * other.rationalPart + this.rationalPart * other.sqrtCoefficient,
+			this.sqrtCoefficient * other.sqrtCoefficient * this.numberInSqrt + this.rationalPart * other.rationalPart,
+			this.denominator * other.denominator,
+		);
+	}
+	squared() {
+		return this.multiply(this);
+	}
 
 	equals(sqrtPlusRational: SqrtPlusRational) {
 		if(sqrtPlusRational.numberInSqrt !== this.numberInSqrt) {
