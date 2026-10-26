@@ -1,5 +1,6 @@
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
+import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 
 export abstract class Toriangulation {
@@ -53,11 +54,11 @@ export class DifferentYToriangulation extends Toriangulation {
 
 	widthSq() {
 		const [_xStep, x1, _x2] = Problem780.getXStep(this.y1, this.y2, this.xSign, this.triangles);
-		return x1.squared().addInteger(this.y1 * this.y1);
+		return x1.squared().addRational(new Rational(3 * this.y1 * this.y1, 4));
 	}
 	heightSq() {
 		const [_xStep, _x1, x2] = Problem780.getXStep(this.y1, this.y2, this.xSign, this.triangles);
-		return x2.squared().addInteger(this.y1 ** 2);
+		return x2.squared().addRational(new Rational(3 * this.y2 * this.y2, 4));
 	}
 }
 

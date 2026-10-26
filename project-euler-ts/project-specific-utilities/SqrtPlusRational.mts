@@ -113,6 +113,14 @@ export class SqrtPlusRational {
 			this.denominator,
 		);
 	}
+	addRational(rational: Rational) {
+		return new SqrtPlusRational(
+			this.numberInSqrt,
+			this.sqrtCoefficient * rational.denominator,
+			this.rationalPart * rational.denominator + rational.numerator * this.denominator,
+			this.denominator * rational.denominator,
+		);
+	}
 	multiplyByInteger(integer: number) {
 		if(integer !== Math.floor(integer)) {
 			throw new Error("Expected input to be an integer.");
