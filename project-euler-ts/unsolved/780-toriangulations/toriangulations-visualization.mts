@@ -107,11 +107,27 @@ export class Problem780Visualizer {
 
 	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound") {
 		const toriangulations = Problem780.toriangulations(triangles, triangleMode);
-		const group = new ToriangulationGroup(
-			toriangulations,
-			triangleMode === "exact" ? `Toriangulations with ${triangles} triangles` : `Toriangulations with at most ${triangles} triangles`,
-		);
+		const label = triangleMode === "exact" ? `Toriangulations with ${triangles} triangles` : `Toriangulations with at most ${triangles} triangles`; 
+		const group = Problem780Visualizer.groupBySize(toriangulations, label);
 		document.body.appendChild(group.render());
+	}
+	static groupBySize(toriangulations: Toriangulation[], label: string) {
+		const bySize = new Map<number, ToriangulationGroup>();
+		for(const toriangulation of toriangulations) {
+			const triangles = toriangulation.getTriangles();
+			if(bySize.has(triangles)) {
+				bySize.get(triangles)!.elements.push(toriangulation);
+			}
+			else {
+				const group = new ToriangulationGroup([toriangulation], `Toriangulations with ${triangles} triangles`);
+				bySize.set(triangles, group);
+			}
+		}
+
+		return new ToriangulationGroup(
+			[...bySize.keys()].sort((a, b) => a - b).map(size => bySize.get(size)!),
+			label,
+		);
 	}
 }
 
@@ -156,6 +172,9 @@ export class ToriangulationGroup {
 		for(const element of this.elements) {
 			if(element instanceof Toriangulation) {
 				body.appendChild(Problem780Visualizer.visualize(element, true).canvas);
+			}
+			else {
+				body.appendChild(element.render());
 			}
 		}
 		return body;

@@ -17,6 +17,7 @@ export abstract class Toriangulation {
 	}
 
 	abstract getDisplayText(): string;
+	abstract getTriangles(): number;
 }
 
 export class DifferentYToriangulation extends Toriangulation {
@@ -43,6 +44,9 @@ export class DifferentYToriangulation extends Toriangulation {
 
 	getDisplayText(): string {
 		return `DifferentY: y1=${this.y1}, y2=${this.y2}, m=${this.triangles / 2}, sign=${this.xSign}`;
+	}
+	getTriangles() {
+		return Math.abs(this.triangles);
 	}
 }
 
@@ -77,6 +81,9 @@ export class TrivialToriangulation extends Toriangulation {
 
 	getDisplayText(): string {
 		return `Trivial: width=${this.width}, height=${this.height} * sqrt(3)/2`;
+	}
+	getTriangles() {
+		return 2 * this.width * this.height;
 	}
 }
 
