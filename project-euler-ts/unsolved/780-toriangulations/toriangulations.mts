@@ -19,32 +19,6 @@ export abstract class Toriangulation {
 	abstract getDisplayText(): string;
 }
 
-export class SameYToriangulation extends Toriangulation {
-	y: number;
-	xDist: number;
-	sign: 1 | -1;
-
-	constructor(y: number, xDist: number, sign: 1 | -1) {
-		const discriminant = xDist ** 2 - 3 * y ** 2;
-		const x1 = (-xDist + sign * Math.sqrt(discriminant)) / 2;
-		const x2 = (xDist + sign * Math.sqrt(discriminant)) / 2;
-		super(
-			new Array(Math.abs(y)).fill(0),
-			x1 / y,
-			new Vector(x1, y),
-			new Vector(x2, y),
-		);
-
-		this.y = y;
-		this.xDist = xDist;
-		this.sign = sign;
-	}
-
-	getDisplayText(): string {
-		return `SameY: y=${this.y}, xDist=${this.xDist}, sign=${this.sign}`;
-	}
-}
-
 export class DifferentYToriangulation extends Toriangulation {
 	y1: number;
 	y2: number;
