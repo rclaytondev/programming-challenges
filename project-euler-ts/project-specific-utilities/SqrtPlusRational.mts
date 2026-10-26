@@ -46,10 +46,10 @@ export class SqrtPlusRational {
 	simplifySqrt() {
 		const factorization = MathUtils.factorize(this.numberInSqrt);
 		let newInSqrt = 1;
-		let newCoef = 1;
+		let newCoef = this.sqrtCoefficient;
 		for(const [prime, exponent] of factorization) {
 			newInSqrt *= prime ** (exponent % 2);
-			newCoef *= prime ** Math.floor(prime / 2);
+			newCoef *= prime ** Math.floor(exponent / 2);
 		}
 		return new SqrtPlusRational(newInSqrt, newCoef, this.rationalPart, this.denominator).simplify();
 	}
@@ -150,8 +150,8 @@ export class SqrtPlusRational {
 		else if(rational1 !== rational2) { return false; }
 
 		const sameSqrt = num1.sqrtCoefficient === num2.sqrtCoefficient;
-		const sameCoef = new Rational(this.sqrtCoefficient, this.denominator).equals(new Rational(sqrtPlusRational.sqrtCoefficient, sqrtPlusRational.denominator));
-		const sameRational = new Rational(this.rationalPart, this.denominator).equals(new Rational(sqrtPlusRational.rationalPart, sqrtPlusRational.denominator));
+		const sameCoef = new Rational(num1.sqrtCoefficient, num1.denominator).equals(new Rational(num2.sqrtCoefficient, num2.denominator));
+		const sameRational = new Rational(num1.rationalPart, num1.denominator).equals(new Rational(num2.rationalPart, num2.denominator));
 		return (sameSqrt && sameCoef && sameRational);
 	}
 

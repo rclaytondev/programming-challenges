@@ -1,0 +1,54 @@
+import { describe, it } from "mocha";
+import { SqrtPlusRational } from "../SqrtPlusRational.mjs";
+import { assert } from "chai";
+
+describe("SqrtPlusRational.equals", () => {
+	it("returns true when both are the same rational number", () => {
+		const num1 = new SqrtPlusRational(4, 1, 2, 11); // (1 sqrt(4) + 2) / 11 = 4/11
+		const num2 = new SqrtPlusRational(1, 17, -13, 11); // (17 sqrt(1) - 13) / 11 = 4/11
+		assert.isTrue(num1.equals(num2));
+		assert.isTrue(num2.equals(num1));
+	});
+	it("returns false when both are different rational numbers", () => {
+		const num1 = new SqrtPlusRational(4, 1, 2, 11); // (1 sqrt(4) + 2) / 11 = 4/11
+		const num2 = new SqrtPlusRational(1, 17, -12, 11); // (17 sqrt(1) - 12) / 11 = 5/11
+		assert.isFalse(num1.equals(num2));
+		assert.isFalse(num2.equals(num1));
+	});
+	it("returns false when one is rational and the other is not", () => {
+		const num1 = new SqrtPlusRational(1, 2, 3, 4);
+		const num2 = new SqrtPlusRational(5, 2, 3, 4);
+		assert.isFalse(num1.equals(num2));
+		assert.isFalse(num2.equals(num1));
+	});
+	it("returns true when they have different numbers in the square root but are equal because the square root coefficient is 0", () => {
+		const num1 = new SqrtPlusRational(3, 0, 7, 14); // 7/14 = 1/2
+		const num2 = new SqrtPlusRational(5, 0, 8, 16); // 8/16 = 1/2
+		assert.isTrue(num1.equals(num2));
+		assert.isTrue(num2.equals(num1));
+	});
+	it("returns true when they have different numbers in the square root but are equal after simplifying the square root", () => {
+		const num1 = new SqrtPlusRational(3, 2, 15, 17); // (2sqrt(3) + 15) / 17
+		const num2 = new SqrtPlusRational(12, 1, 15, 17); // (1sqrt(12) + 15) / 17
+		assert.isTrue(num1.equals(num2));
+		assert.isTrue(num2.equals(num1));
+	});
+	it("returns false when they have the same number in the square root but different coefficients", () => {
+		const num1 = new SqrtPlusRational(3, 4, 14, 18);
+		const num2 = new SqrtPlusRational(3, 5, 14, 18);
+		assert.isFalse(num1.equals(num2));
+		assert.isFalse(num2.equals(num1));
+	});
+	it("returns false when they have the same number in the square root but different rational parts", () => {
+		const num1 = new SqrtPlusRational(3, 4, 14, 18);
+		const num2 = new SqrtPlusRational(3, 4, 15, 18);
+		assert.isFalse(num1.equals(num2));
+		assert.isFalse(num2.equals(num1));
+	});
+	it("returns true when everything about them looks different but they are numerically equal", () => {
+		const num1 = new SqrtPlusRational(3, 8, 3, 6); // (8sqrt(3) + 3) / 6
+		const num2 = new SqrtPlusRational(12, 400, 300, 600); // (400sqrt(12) + 300) / 600
+		assert.isTrue(num1.equals(num2));
+		assert.isTrue(num2.equals(num1));
+	});
+});
