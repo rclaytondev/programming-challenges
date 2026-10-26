@@ -52,3 +52,57 @@ describe("SqrtPlusRational.equals", () => {
 		assert.isTrue(num2.equals(num1));
 	});
 });
+
+describe("SqrtPlusRational.toString - simplify mode", () => {
+	it("formats it as an integer when the number is an integer", () => {
+		const num = new SqrtPlusRational(9, 2, 4, 5); // (2sqrt9 + 4) / 5
+		const str = num.toString(true);
+		assert.equal(str, "2");
+	});
+	it("formats it as a rational when the number is rational", () => {
+		const num = new SqrtPlusRational(9, 2, 4, 7); // (2sqrt9 + 4) / 7
+		const str = num.toString(true);
+		assert.equal(str, "10/7");
+	});
+	it("formats it as a rational with a positive numerator when the number is rational", () => {
+		const num = new SqrtPlusRational(9, 2, 4, -7); // (2sqrt9 + 4) / 7
+		const str = num.toString(true);
+		assert.equal(str, "-10/7");
+	});
+
+	it("omits the square root coefficient if it is 1", () => {
+		const num = new SqrtPlusRational(3, 1, 5, 7);
+		const str = num.toString(true);
+		assert.equal(str, "(sqrt3 + 5) / 7");
+	});
+	it("formats the square root coefficient as a minus sign if it is -1", () => {
+		const num = new SqrtPlusRational(3, -1, 5, 7);
+		const str = num.toString(true);
+		assert.equal(str, "(-sqrt3 + 5) / 7");
+	});
+	it("omits the rational part if it is 0", () => {
+		const num = new SqrtPlusRational(3, 2, 0, 7);
+		const str = num.toString(true);
+		assert.equal(str, "(2sqrt3) / 7");
+	});
+	it("formats the rational part with a minus sign if it is negative", () => {
+		const num = new SqrtPlusRational(3, 2, -5, 7);
+		const str = num.toString(true);
+		assert.equal(str, "(2sqrt3 - 5) / 7");
+	});
+	it("omits the denominator if it is 1", () => {
+		const num = new SqrtPlusRational(3, 2, 5, 1);
+		const str = num.toString(true);
+		assert.equal(str, "2sqrt3 + 5");
+	});
+	it("rewrites it so the denominator is positive", () => {
+		const num = new SqrtPlusRational(3, 2, 5, -7);
+		const str = num.toString(true);
+		assert.equal(str, "(-2sqrt3 - 5) / 7");
+	});
+	it("simplifies the square root and divides out any common factors", () => {
+		const num = new SqrtPlusRational(12, 7, 14, 28);
+		const str = num.toString(true);
+		assert.equal(str, "(sqrt3 + 1) / 2");
+	});
+});

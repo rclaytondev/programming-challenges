@@ -16,18 +16,34 @@ export class SqrtPlusRational {
 	toNumber() {
 		return (this.sqrtCoefficient * Math.sqrt(this.numberInSqrt) + this.rationalPart) / this.denominator;
 	}
-	toString() {
-		const firstTerm = (this.sqrtCoefficient === 1) ? `sqrt(${this.numberInSqrt})` : `${this.sqrtCoefficient}sqrt(${this.numberInSqrt})`;
-		const numerator = (
-			(this.rationalPart === 0) ? firstTerm
-			: (this.rationalPart < 0) ? `${firstTerm} - ${-this.rationalPart}`
-			: `${firstTerm} + ${this.rationalPart}`
-		);
-		return (
-			(this.denominator === 1) ? numerator :
-			(this.rationalPart === 0) ? `${numerator} / ${this.denominator}`
-			: `(${numerator}) / ${this.denominator}`
-		);
+	toString(simplify: boolean = false) {
+		if(simplify) {
+			if(this.isRational()) {
+				const rational = this.toRational();
+				return rational.denominator === 1 ? `${rational.numerator}` : rational.toString();
+			}
+			const simplified = this.simplifySqrt();
+			const coef = simplified.sqrtCoefficient === 1 ? "" : simplified.sqrtCoefficient === -1 ? "-" : `${simplified.sqrtCoefficient}`;
+			const rationalPart = simplified.rationalPart === 0 ? "" : simplified.rationalPart > 0 ? ` + ${simplified.rationalPart}` : ` - ${-simplified.rationalPart}`;
+			const numerator = `${coef}sqrt${simplified.numberInSqrt}${rationalPart}`;
+			if(simplified.denominator === 1) {
+				return numerator;
+			}
+			return `(${numerator}) / ${simplified.denominator}`;
+		}
+		else {
+			const firstTerm = (this.sqrtCoefficient === 1) ? `sqrt(${this.numberInSqrt})` : `${this.sqrtCoefficient}sqrt(${this.numberInSqrt})`;
+			const numerator = (
+				(this.rationalPart === 0) ? firstTerm
+				: (this.rationalPart < 0) ? `${firstTerm} - ${-this.rationalPart}`
+				: `${firstTerm} + ${this.rationalPart}`
+			);
+			return (
+				(this.denominator === 1) ? numerator :
+				(this.rationalPart === 0) ? `${numerator} / ${this.denominator}`
+				: `(${numerator}) / ${this.denominator}`
+			);
+		}
 	}
 	simplify() {
 		if(this.sqrtCoefficient === 0 && this.rationalPart === 0) {
@@ -36,11 +52,12 @@ export class SqrtPlusRational {
 		const gcd = [this.sqrtCoefficient, this.rationalPart, this.denominator].reduce(
 			(a, b) => (a === 0) ? b : ((b === 0) ? a : MathUtils.gcd(a, b)),
 		);
+		const sign = Math.sign(this.denominator / gcd);
 		return new SqrtPlusRational(
 			this.numberInSqrt,
-			this.sqrtCoefficient / gcd,
-			this.rationalPart / gcd,
-			this.denominator / gcd,
+			sign * this.sqrtCoefficient / gcd,
+			sign * this.rationalPart / gcd,
+			sign * this.denominator / gcd,
 		);
 	}
 	simplifySqrt() {
