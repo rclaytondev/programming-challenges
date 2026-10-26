@@ -105,17 +105,6 @@ export class Problem780Visualizer {
 		canvasIO.ctx.fillText(text, 5, 5);
 	}
 
-	static visualizeAndLog(tiling: Toriangulation, rotate: boolean | "both") {
-		if(rotate === "both") {
-			Problem780Visualizer.visualize(tiling, false);
-			Problem780Visualizer.visualize(tiling, true);
-		}
-		else {
-			Problem780Visualizer.visualize(tiling, rotate);
-		}
-		tiling.log();
-	}
-
 	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound") {
 		const toriangulations = Problem780.toriangulations(triangles, triangleMode);
 		const group = new ToriangulationGroup(

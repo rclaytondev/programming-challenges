@@ -16,21 +16,6 @@ export abstract class Toriangulation {
 		this.symmetry2 = symmetry2;
 	}
 
-	log() {
-		const symmetry1Row = new Vector(this.symmetry1.x, this.symmetry1.y * Math.sqrt(3) / 2);
-		const symmetry2Row = new Vector(this.symmetry2.x, this.symmetry2.y * Math.sqrt(3) / 2);
-		console.log(`dot product: ${symmetry1Row.dot(symmetry2Row)}`);
-
-		const torusSide1 = symmetry1Row.magnitude();
-		const torusSide2 = symmetry2Row.magnitude();
-		console.log(`torus dimensions: ${torusSide1} by ${torusSide2}`);
-
-		const area = torusSide1 * torusSide2;
-		const AREA_OF_TRIANGLE = Math.sqrt(3) / 4;
-		const triangles = area / AREA_OF_TRIANGLE;
-		console.log(`number of triangles: ${triangles}`);
-	}
-
 	abstract getDisplayText(): string;
 }
 
