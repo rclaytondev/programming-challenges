@@ -54,6 +54,7 @@ export class Problem780Visualizer {
 		Problem780Visualizer.drawRect(canvasIO, symmetry1Row, symmetry2Row, center);
 		canvasIO.ctx.restore();
 		Problem780Visualizer.displayText(tiling, canvasIO, rotate);
+		return canvasIO;
 	}
 	private static drawTriangles(tiling: Toriangulation, canvasIO: CanvasIO, onscreenCenter: Vector) {
 		const screenOffsetX = Math.ceil(canvasIO.width() / Problem780Visualizer.TRIANGLE_WIDTH);
@@ -117,10 +118,59 @@ export class Problem780Visualizer {
 
 	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound") {
 		const toriangulations = Problem780.toriangulations(triangles, triangleMode);
-		for(const toriangulation of toriangulations) {
-			Problem780Visualizer.visualizeAndLog(toriangulation, true);
-		}
+		const group = new ToriangulationGroup(
+			toriangulations,
+			triangleMode === "exact" ? `Toriangulations with ${triangles} triangles` : `Toriangulations with at most ${triangles} triangles`,
+		);
+		document.body.appendChild(group.render());
 	}
 }
 
-Problem780Visualizer.visualizeAll(4, "upper-bound");
+export class ToriangulationGroup {
+	elements: (Toriangulation | ToriangulationGroup)[];
+	label: string;
+
+	constructor(elements: (Toriangulation | ToriangulationGroup)[], label: string) {
+		this.elements = elements;
+		this.label = label;
+	}
+
+	size() {
+		let size = 0;
+		for(const element of this.elements) {
+			if(element instanceof Toriangulation) {
+				size ++;
+			}
+			else {
+				size += element.size();
+			}
+		}
+		return size;
+	}
+
+	render() {
+		const container = document.createElement("div");
+		container.classList.add("group");
+		container.appendChild(this.renderHeader());
+		container.appendChild(this.renderBody());
+		return container;
+	}
+	renderHeader() {
+		const header = document.createElement("div");
+		header.classList.add("group-header");
+		header.innerHTML = `${this.label} (${this.size()} toriangulations)`;
+		return header;
+	}
+	renderBody() {
+		const body = document.createElement("div");
+		body.classList.add("group-body");
+		for(const element of this.elements) {
+			if(element instanceof Toriangulation) {
+				body.appendChild(Problem780Visualizer.visualize(element, true).canvas);
+			}
+		}
+		return body;
+	}
+}
+
+Problem780Visualizer.visualizeAll(6, "upper-bound");
