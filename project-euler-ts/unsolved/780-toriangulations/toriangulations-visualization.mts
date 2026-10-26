@@ -152,7 +152,7 @@ export class Problem780Visualizer {
 			.sort(([_d1, group1], [_d2, group2]) => group1.length - group2.length)
 			.map(([{ widthSq, heightSq }, group]) => new ToriangulationGroup(
 				group,
-				`Width^2 = ${widthSq}, Height^2 = ${heightSq}`,
+				`Width^2 = ${widthSq.toString(true)}, Height^2 = ${heightSq.toString(true)}`,
 			)),
 			label,
 		);
