@@ -51,39 +51,39 @@ export class DifferentYToriangulation extends Toriangulation {
 }
 
 export class TrivialToriangulation extends Toriangulation {
-	width: number;
-	height: number;
+	rowLength: number;
+	rows: number;
 
-	constructor(width: number, height: number, rotate90: boolean = false) {
-		const offsets = ((height % 2 === 0)
-			? new Array(Math.abs(height)).fill(0).map((v, i) => i % 2 === 0 ? 1/2 : 0)
-			: new Array(Math.abs(height)).fill(0)
+	constructor(rowLength: number, rows: number, rotate90: boolean = false) {
+		const offsets = ((rows % 2 === 0)
+			? new Array(Math.abs(rows)).fill(0).map((v, i) => i % 2 === 0 ? 1/2 : 0)
+			: new Array(Math.abs(rows)).fill(0)
 		);
 		if(rotate90) {
 			super(
 				offsets,
 				0,
-				new Vector(0, height),
-				new Vector(width, 0),
+				new Vector(0, rows),
+				new Vector(rowLength, 0),
 			);
 		}
 		else {
 			super(
 				offsets,
 				0,
-				new Vector(width, 0),
-				new Vector(0, height),
+				new Vector(rowLength, 0),
+				new Vector(0, rows),
 			);
 		}
-		this.width = width;
-		this.height = height;
+		this.rowLength = rowLength;
+		this.rows = rows;
 	}
 
 	getDisplayText(): string {
-		return `Trivial: width=${this.width}, height=${this.height} * sqrt(3)/2`;
+		return `Trivial: width=${this.rowLength}, height=${this.rows} * sqrt(3)/2`;
 	}
 	getTriangles() {
-		return 2 * this.width * this.height;
+		return 2 * this.rowLength * this.rows;
 	}
 }
 
