@@ -1,6 +1,6 @@
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
-import { SqrtPlusRational } from "../../solved/64-odd-period-square-roots/odd-period-square-roots.mjs";
+import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 
 export abstract class Toriangulation {
 	/* Used for visualization. */
