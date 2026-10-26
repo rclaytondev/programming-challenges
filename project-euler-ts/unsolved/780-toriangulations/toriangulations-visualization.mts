@@ -155,9 +155,9 @@ export class ToriangulationGroup {
 
 	render() {
 		const container = document.createElement("div");
-		container.classList.add("group");
+		container.classList.add("group", "collapsed");
 		container.appendChild(this.renderHeader());
-		container.appendChild(this.renderBody());
+		container.querySelector(".group-header")!.addEventListener("click", () => this.toggleCollapsed(container));
 		return container;
 	}
 	renderHeader() {
@@ -166,7 +166,10 @@ export class ToriangulationGroup {
 		header.innerHTML = `${this.label} (${this.size()} toriangulations)`;
 		return header;
 	}
+
+	body: HTMLElement | null = null;
 	renderBody() {
+		if(this.body) { return this.body; }
 		const body = document.createElement("div");
 		body.classList.add("group-body");
 		for(const element of this.elements) {
@@ -177,7 +180,20 @@ export class ToriangulationGroup {
 				body.appendChild(element.render());
 			}
 		}
+		this.body = body;
 		return body;
+	}
+
+	toggleCollapsed(container: HTMLElement) {
+		if(container.classList.contains("collapsed")) {
+			container.classList.remove("collapsed");
+			if(!container.querySelector(".group-body")) {
+				container.appendChild(this.renderBody());
+			}
+		}
+		else {
+			container.classList.add("collapsed");
+		}
 	}
 }
 

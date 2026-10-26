@@ -6,4 +6,13 @@
 
 .group-header {
 	font: 20px monospace;
+	cursor: pointer;
+	user-select: none;
+}
+.group-header:hover {
+	color: rgb(150, 150, 150);
+}
+
+.group.collapsed .group-body {
+	display: none;
 }
