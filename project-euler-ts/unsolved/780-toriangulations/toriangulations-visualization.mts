@@ -108,7 +108,7 @@ export class Problem780Visualizer {
 
 	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound") {
 		const toriangulations = Problem780.toriangulations(triangles, triangleMode);
-		const label = triangleMode === "exact" ? `Toriangulations with ${triangles} triangles` : `Toriangulations with at most ${triangles} triangles`; 
+		const label = triangleMode === "exact" ? `Tilings with ${triangles} triangles` : `Tilings with at most ${triangles} triangles`; 
 		const group = Problem780Visualizer.groupBySize(toriangulations, label);
 		document.body.appendChild(group.render());
 	}
@@ -126,7 +126,7 @@ export class Problem780Visualizer {
 
 		return new ToriangulationGroup(
 			[...bySize.keys()].sort((a, b) => a - b).map(size => 
-				Problem780Visualizer.groupByDimensions(bySize.get(size)!, `Toriangulations with ${size} triangles`),
+				Problem780Visualizer.groupByDimensions(bySize.get(size)!, `Tilings with ${size} triangles`),
 			),
 			label,
 		);
@@ -152,7 +152,7 @@ export class Problem780Visualizer {
 			.sort(([_d1, group1], [_d2, group2]) => group1.length - group2.length)
 			.map(([{ widthSq, heightSq }, group]) => new ToriangulationGroup(
 				group,
-				`Width^2 = ${widthSq.toString(true)}, Height^2 = ${heightSq.toString(true)}`,
+				`Width = sqrt(${widthSq.toString(true)}), Height = sqrt(${heightSq.toString(true)})`,
 			)),
 			label,
 		);
@@ -191,7 +191,7 @@ export class ToriangulationGroup {
 	renderHeader() {
 		const header = document.createElement("div");
 		header.classList.add("group-header");
-		header.innerHTML = `${this.label} (${this.size()} toriangulations)`;
+		header.innerHTML = `${this.label} (${this.size()} tilings)`;
 		return header;
 	}
 
