@@ -185,6 +185,18 @@ export class SqrtPlusRational {
 		const rearranged = new Rational(this.denominator * rational.numerator, rational.denominator).subtract(new Rational(this.rationalPart));
 		return sign * new Rational(this.sqrtCoefficient ** 2 * this.numberInSqrt).compare(rearranged.multiply(rearranged));
 	}
+	greaterThan(rational: Rational) {
+		return this.compare(rational) > 0;
+	}
+	geq(rational: Rational) {
+		return this.compare(rational) >= 0;
+	}
+	lessThan(rational: Rational) {
+		return this.compare(rational) < 0;
+	}
+	leq(rational: Rational) {
+		return this.compare(rational) <= 0;
+	}
 
 	isInteger() {
 		const sqrt = Math.floor(Math.sqrt(this.numberInSqrt));
