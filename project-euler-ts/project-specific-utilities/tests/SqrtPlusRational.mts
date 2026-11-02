@@ -1,6 +1,7 @@
 import { describe, it } from "mocha";
 import { SqrtPlusRational } from "../SqrtPlusRational.mjs";
 import { assert } from "chai";
+import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
 
 describe("SqrtPlusRational.equals", () => {
 	it("returns true when both are the same rational number", () => {
@@ -104,5 +105,33 @@ describe("SqrtPlusRational.toString - simplify mode", () => {
 		const num = new SqrtPlusRational(12, 7, 14, 28);
 		const str = num.toString(true);
 		assert.equal(str, "(sqrt3 + 1) / 2");
+	});
+});
+
+describe("SqrtPlusRational.compare", () => {
+	it("returns -1 if the SqrtPlusRational is smaller", () => {
+		const sqrtPlusRational = new SqrtPlusRational(2, 3, 1, 4);
+		const rational = new Rational(4, 3);
+		assert.equal(sqrtPlusRational.compare(rational), -1);
+	});
+	it("returns 1 if the SqrtPlusRational is larger", () => {
+		const sqrtPlusRational = new SqrtPlusRational(2, 3, 1, 4);
+		const rational = new Rational(1, 1);
+		assert.equal(sqrtPlusRational.compare(rational), 1);
+	});
+	it("returns 0 if the SqrtPlusRational is larger", () => {
+		const sqrtPlusRational = new SqrtPlusRational(4, 3, 1, 4);
+		const rational = new Rational(7, 4);
+		assert.equal(sqrtPlusRational.compare(rational), 0);
+	});
+	it("works when the denominator is negative and the SqrtPlusRational is smaller", () => {
+		const sqrtPlusRational = new SqrtPlusRational(2, 3, 1, -4);
+		const rational = new Rational(-1, 1);
+		assert.equal(sqrtPlusRational.compare(rational), -1);
+	});
+	it("works when the denominator is negative and the SqrtPlusRational is larger", () => {
+		const sqrtPlusRational = new SqrtPlusRational(2, 3, 1, -4);
+		const rational = new Rational(-4, 3);
+		assert.equal(sqrtPlusRational.compare(rational), 1);
 	});
 });

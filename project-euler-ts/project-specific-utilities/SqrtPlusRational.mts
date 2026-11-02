@@ -180,6 +180,12 @@ export class SqrtPlusRational {
 		return (sameSqrt && sameCoef && sameRational);
 	}
 
+	compare(rational: Rational) {
+		const sign = Math.sign(this.denominator); // if denominator<0, multiplying by it reverses the order
+		const rearranged = new Rational(this.denominator * rational.numerator, rational.denominator).subtract(new Rational(this.rationalPart));
+		return sign * new Rational(this.sqrtCoefficient ** 2 * this.numberInSqrt).compare(rearranged.multiply(rearranged));
+	}
+
 	isInteger() {
 		const sqrt = Math.floor(Math.sqrt(this.numberInSqrt));
 		if(sqrt ** 2 === this.numberInSqrt) {
