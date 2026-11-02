@@ -139,7 +139,7 @@ export class Problem780 {
 					const bothSigns = (triangles / 2 !== 2 * y1 * y2);
 					for(const xSign of bothSigns ? ([1, -1] as const) : ([1] as const)) {
 						const isValid = Problem780.isToriangulationValid(y1, -y2, xSign, triangles * triangleSign);
-						if(isValid) {
+						if(isValid && !Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
 							toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
 						}
 						else {
@@ -174,6 +174,31 @@ export class Problem780 {
 		const x1Valid = x.multiplyByInteger(k1).subtract(x1).isInteger();
 		const x2Valid = x.multiplyByInteger(k2).subtract(x2).isInteger();
 		return x1Valid && x2Valid;
+	}
+
+
+	static isStandard(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
+		const [_x, x1, x2] = Problem780.getXStep(y1, y2, xSign, triangles);
+		return (
+			Problem780.isSymmetryStandard(x1, y1)
+			&& Problem780.isSymmetryStandard(x2, y2)
+		);
+	}
+	static isSymmetryStandard(x: SqrtPlusRational, y: number) {
+		/* Returns whether (x, y) is a symmetry of the standard triangular tiling of the plane. */
+		if(y % 2 === 0) {
+			return x.isRational() && x.toRational().isInteger();
+		}
+		else {
+			return x.isRational() && x.toRational().subtract(new Rational(1, 2)).isInteger();
+		}
+	}
+	static isDuplicate(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
+		if(!Problem780.isStandard(y1, y2, xSign, triangles)) {
+			return false;
+		}
+		const [_x, x1, _x2] = Problem780.getXStep(y1, y2, xSign, triangles);
+		return !(y1 > 0 && y2 < 0 && x1.geq(new Rational(y1, 2)));
 	}
 
 	static trivialToriangulations(triangles: number, triangleMode: "exact" | "upper-bound") {
