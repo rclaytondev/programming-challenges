@@ -134,4 +134,14 @@ describe("SqrtPlusRational.compare", () => {
 		const rational = new Rational(-4, 3);
 		assert.equal(sqrtPlusRational.compare(rational), 1);
 	});
+	it("works when the signs are different after isolating the square root", () => {
+		const sqrtPlusRational = new SqrtPlusRational(121, 1, 14, -10);
+		const rational = new Rational(1, 2);
+		assert.equal(sqrtPlusRational.compare(rational), -1);
+	});
+	it("works when both sides are negative after isolating the square root", () => {
+		const sqrtPlusRational = new SqrtPlusRational(169, -1, 14, -2);
+		const rational = new Rational(3, 2);
+		assert.equal(sqrtPlusRational.compare(rational), -1);
+	});
 });

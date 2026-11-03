@@ -183,7 +183,12 @@ export class SqrtPlusRational {
 	compare(rational: Rational) {
 		const sign = Math.sign(this.denominator); // if denominator<0, multiplying by it reverses the order
 		const rearranged = new Rational(this.denominator * rational.numerator, rational.denominator).subtract(new Rational(this.rationalPart));
-		return sign * new Rational(this.sqrtCoefficient ** 2 * this.numberInSqrt).compare(rearranged.multiply(rearranged));
+		const lhsSign = Math.sign(this.sqrtCoefficient);
+		const rhsSign = rearranged.sign();
+		if(lhsSign !== rhsSign) {
+			return sign * Math.sign(lhsSign - rhsSign);
+		}
+		return sign * lhsSign * new Rational(this.sqrtCoefficient ** 2 * this.numberInSqrt).compare(rearranged.multiply(rearranged));
 	}
 	greaterThan(rational: Rational) {
 		return this.compare(rational) > 0;
