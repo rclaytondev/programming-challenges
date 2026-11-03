@@ -2,7 +2,7 @@ import { CanvasIO } from "../../../utils-ts/modules/CanvasIO.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
-import { Problem780, Toriangulation } from "./toriangulations.mjs";
+import { DifferentYToriangulation, Problem780, Toriangulation } from "./toriangulations.mjs";
 
 export class Problem780Visualizer {
 	static TRIANGLE_WIDTH = 50;
@@ -225,4 +225,21 @@ export class ToriangulationGroup {
 	}
 }
 
-Problem780Visualizer.visualizeAll(100, "upper-bound");
+// Problem780Visualizer.visualizeAll(100, "upper-bound");
+
+const ROTATE = false;
+
+for(const [y1, y2] of [[1, 3], [1, 5], [3, 1], [5, 1]]) {
+	for(const y1Sign of [-1, 1]) {
+		for(const y2Sign of [-1, 1]) {
+			for(const mSign of [-1, 1] as const) {
+				for(const triSign of [-1, 1] as const) {
+					const toriangulation = new DifferentYToriangulation(y1 * y1Sign, y2 * y2Sign, 28 * triSign, mSign);
+					if(toriangulation.widthSq().toString(true) === "21" && toriangulation.heightSq().toString(true) === "7") {
+						document.body.appendChild(Problem780Visualizer.visualize(toriangulation, ROTATE).canvas);
+					}
+				}
+			}
+		}
+	}
+}
