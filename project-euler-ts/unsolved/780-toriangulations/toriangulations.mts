@@ -136,8 +136,7 @@ export class Problem780 {
 		for(let y1 = 1; 3 * y1 ** 2 <= (triangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (triangles / 2) ** 2; y2 ++) {
 				for(const triangleSign of [1, -1]) {
-					const bothSigns = (triangles / 2 !== 2 * y1 * y2);
-					for(const xSign of bothSigns ? ([1, -1] as const) : ([1] as const)) {
+					for(const xSign of [1, -1] as const) {
 						const isValid = Problem780.isToriangulationValid(y1, -y2, xSign, triangles * triangleSign);
 						if(isValid && !Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
 							toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
