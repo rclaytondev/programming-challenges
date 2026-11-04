@@ -33,7 +33,7 @@ export class DifferentYToriangulation extends Toriangulation {
 		const gcd = MathUtils.gcd(y1, y2);
 		const [xStep, x1, x2] = Problem780.getXStep(y1, y2, xSign, triangles);
 		super(
-			new Array(gcd).fill(0),
+			new Array(gcd).fill(0).map((_, i) => (i % 2) / 2),
 			xStep.toNumber(),
 			new Vector(x1.toNumber(), y1),
 			new Vector(x2.toNumber(), y2),
