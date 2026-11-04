@@ -145,3 +145,14 @@ describe("SqrtPlusRational.compare", () => {
 		assert.equal(sqrtPlusRational.compare(rational), -1);
 	});
 });
+
+describe("SqrtPlusRational.multiplyByRational", () => {
+	it("multiplies by the given rational number", () => {
+		const sqrtPlusRational = new SqrtPlusRational(3, 5, 6, 8);
+		const multiplied = sqrtPlusRational.multiplyByRational(new Rational(2, 3));
+		assert.equal(multiplied.numberInSqrt, 3);
+		assert.equal(multiplied.sqrtCoefficient, 10);
+		assert.equal(multiplied.rationalPart, 12);
+		assert.equal(multiplied.denominator, 24);
+	});
+});

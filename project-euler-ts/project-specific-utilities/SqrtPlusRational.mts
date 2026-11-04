@@ -136,7 +136,7 @@ export class SqrtPlusRational {
 		return new SqrtPlusRational(
 			this.numberInSqrt,
 			this.sqrtCoefficient * rational.numerator,
-			this.rationalPart * rational.denominator,
+			this.rationalPart * rational.numerator,
 			this.denominator * rational.denominator,
 		);
 	}
