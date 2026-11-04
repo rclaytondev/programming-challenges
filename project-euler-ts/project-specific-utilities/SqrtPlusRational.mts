@@ -94,6 +94,9 @@ export class SqrtPlusRational {
 	subtract(sqrtPlusRational: SqrtPlusRational) {
 		return this.add(sqrtPlusRational.opposite());
 	}
+	subtractRational(rational: Rational) {
+		return this.addRational(rational.opposite());
+	}
 	inverse() {
 		return new SqrtPlusRational(
 			this.numberInSqrt,

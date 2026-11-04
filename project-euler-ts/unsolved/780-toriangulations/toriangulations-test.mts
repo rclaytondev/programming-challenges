@@ -1,5 +1,5 @@
 import { describe, it } from "mocha";
-import { Problem780 } from "./toriangulations.mjs";
+import { DifferentYToriangulation, Problem780 } from "./toriangulations.mjs";
 import { assert } from "chai";
 
 describe("Problem780.numToriangulations", () => {
@@ -16,4 +16,15 @@ describe("Problem780.numToriangulations", () => {
 	// 	const toriangulations = Problem780.toriangulations(100, "upper-bound");
 	// 	assert.equal(toriangulations.length, 8090);
 	// });
+});
+
+describe("DifferentYToriangulation.rotate60", () => {
+	it("returns the parameters for a different-y toriangulation obtained by rotating the symmetries 60 degrees clockwise", () => {
+		const toriangulation = new DifferentYToriangulation(-1, -5, -28, 1);
+		const rotated = toriangulation.rotate60();
+		assert.equal(rotated.y1, -3);
+		assert.equal(rotated.y2, -1);
+		assert.equal(rotated.triangles, -28);
+		assert.equal(rotated.xSign, -1);
+	});
 });

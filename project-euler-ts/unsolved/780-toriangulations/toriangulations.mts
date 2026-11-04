@@ -60,6 +60,31 @@ export class DifferentYToriangulation extends Toriangulation {
 		const [_xStep, _x1, x2] = Problem780.getXStep(this.y1, this.y2, this.xSign, this.triangles);
 		return x2.squared().addRational(new Rational(3 * this.y2 * this.y2, 4));
 	}
+
+	rotate60() {
+		const [, x1, x2] = Problem780.getXStep(this.y1, this.y2, this.xSign, this.triangles);
+		if(!x1.isRational() || !x2.isRational()) {
+			throw new Error("Cannot rotate different-y toriangulation by 60 degrees.");
+		}
+		const x1Rat = x1.toRational();
+		const x2Rat = x2.toRational();
+		const y1 = (x1Rat.numerator + this.y1) / 2;
+		const y2 = (x2Rat.numerator + this.y2) / 2;
+		if(y1 % 1 !== 0 || y2 % 1 !== 0) {
+			throw new Error("Cannot rotate different-y toriangulation by 60 degrees.");
+		}
+		const expectedX1 = x1.multiplyByRational(new Rational(1, 2)).subtractRational(new Rational(3 * this.y1, 4));
+		const expectedX2 = x2.multiplyByRational(new Rational(1, 2)).subtractRational(new Rational(3 * this.y2, 4));
+		for(const triSign of [-1, 1]) {
+			for(const xSign of [-1, 1] as const) {
+				const [, actualX1, actualX2] = Problem780.getXStep(y1, y2, xSign, this.triangles * triSign);
+				if(expectedX1.equals(actualX1) && expectedX2.equals(actualX2)) {
+					return new DifferentYToriangulation(y1, y2, this.triangles * triSign, xSign);
+				}
+			}
+		}
+		throw new Error("Cannot rotate different-y toriangulation by 60 degrees.");
+	}
 }
 
 export class TrivialToriangulation extends Toriangulation {
