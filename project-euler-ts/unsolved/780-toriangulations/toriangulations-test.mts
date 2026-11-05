@@ -28,3 +28,9 @@ describe("DifferentYToriangulation.rotate60", () => {
 		assert.equal(rotated.xSign, -1);
 	});
 });
+
+describe("Problem780.isToriangulationValid", () => {
+	it("returns false when the parameters do not produce symmetries of a tiling", () => {
+		assert.isFalse(Problem780.isToriangulationValid(2, -2, 1, 22));
+	});
+});

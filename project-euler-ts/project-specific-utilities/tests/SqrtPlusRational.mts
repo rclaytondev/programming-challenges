@@ -156,3 +156,10 @@ describe("SqrtPlusRational.multiplyByRational", () => {
 		assert.equal(multiplied.denominator, 24);
 	});
 });
+
+describe("SqrtPlusRational.isInteger", () => {
+	it("returns whether the SqrtPlusRational is an integer", () => {
+		const sqrtPlusRational = new SqrtPlusRational(73, 0, -352, 64);
+		assert.isFalse(sqrtPlusRational.isInteger());
+	});
+});

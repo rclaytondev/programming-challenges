@@ -261,4 +261,4 @@ export class ToriangulationGroup {
 
 Problem780Visualizer.visualizeAll(100, "upper-bound", true);
 
-Problem780Visualizer.render(2, -2, 14, 1, "overlay"); // example of an invalid toriangulation
+Problem780Visualizer.render(2, -2, 22, 1, "overlay"); // example of an invalid toriangulation produced by the algorithm

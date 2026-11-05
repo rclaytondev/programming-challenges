@@ -211,6 +211,6 @@ export class SqrtPlusRational {
 		if(sqrt ** 2 === this.numberInSqrt) {
 			return (this.rationalPart + this.sqrtCoefficient * sqrt) % this.denominator === 0;
 		}
-		return this.numberInSqrt === 0 || this.sqrtCoefficient === 0;
+		return this.sqrtCoefficient === 0 && this.rationalPart % this.denominator === 0;
 	}
 }
