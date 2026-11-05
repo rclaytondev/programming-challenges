@@ -130,8 +130,9 @@ export class Problem780Visualizer {
 
 	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound", flat: boolean) {
 		const toriangulations = Problem780.toriangulations(triangles, triangleMode);
+		toriangulations.assertCorrectLength();
 		const label = triangleMode === "exact" ? `Tilings with ${triangles} triangles` : `Tilings with at most ${triangles} triangles`; 
-		const group = Problem780Visualizer.groupBySize(toriangulations, label);
+		const group = Problem780Visualizer.groupBySize([...toriangulations], label);
 		document.body.appendChild((flat ? group.flat() : group).render());
 	}
 	static groupBySize(toriangulations: Toriangulation[], label: string) {
