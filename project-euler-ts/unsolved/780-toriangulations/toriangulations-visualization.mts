@@ -2,9 +2,9 @@ import { CanvasIO } from "../../../utils-ts/modules/CanvasIO.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
-import { Problem780, Toriangulation } from "./toriangulations.mjs";
+import { DifferentYToriangulation, Problem780, Toriangulation } from "./toriangulations.mjs";
 
-type Mode = "rotated" | "unrotated";
+type Mode = "rotated" | "unrotated" | "overlay";
 
 export class Problem780Visualizer {
 	static TRIANGLE_WIDTH = 50;
@@ -45,17 +45,33 @@ export class Problem780Visualizer {
 		const canvasIO = Problem780Visualizer.initializeCanvas();
 		const symmetry1Row = new Vector(tiling.symmetry1.x, tiling.symmetry1.y * Math.sqrt(3) / 2);
 		const symmetry2Row = new Vector(tiling.symmetry2.x, tiling.symmetry2.y * Math.sqrt(3) / 2);
+		const translations = (mode === "overlay") ? [new Vector(0, 0), symmetry1Row, symmetry2Row] : [new Vector(0, 0)];
 		const center = symmetry1Row.add(symmetry2Row).multiply(Problem780Visualizer.TRIANGLE_WIDTH / 2);
 		canvasIO.fillCanvas("rgb(250, 250, 250)");
-		canvasIO.ctx.save();
-		canvasIO.ctx.translate(canvasIO.canvas.width / 2, canvasIO.canvas.height / 2);
-		if(mode === "rotated") {
-			const angle = symmetry1Row.angle();
-			canvasIO.ctx.rotate(-angle);
+		const colors = [
+			"rgb(0, 0, 0)",
+			"rgba(255, 0, 0, 0.5)",
+			"rgba(0, 128, 255, 0.5)",
+		];
+		const WIDTHS = [2, 1, 1];
+		for(const [i, translation] of translations.entries()) {
+			const onscreen = translation.multiply(Problem780Visualizer.TRIANGLE_WIDTH);
+			canvasIO.ctx.save();
+			canvasIO.ctx.translate(canvasIO.canvas.width / 2, canvasIO.canvas.height / 2);
+			canvasIO.ctx.translate(onscreen.x, onscreen.y);
+			if(mode === "rotated") {
+				const angle = symmetry1Row.angle();
+				canvasIO.ctx.rotate(-angle);
+			}
+			canvasIO.ctx.strokeStyle = colors[i];
+			canvasIO.ctx.lineWidth = WIDTHS[i];
+			Problem780Visualizer.drawTriangles(tiling, canvasIO, center);
+			if(translation.equals(0, 0)) {
+				Problem780Visualizer.drawRect(canvasIO, symmetry1Row, symmetry2Row, center);
+			}
+			canvasIO.ctx.restore();
 		}
-		Problem780Visualizer.drawTriangles(tiling, canvasIO, center);
-		Problem780Visualizer.drawRect(canvasIO, symmetry1Row, symmetry2Row, center);
-		canvasIO.ctx.restore();
+
 		Problem780Visualizer.displayText(tiling, canvasIO, mode);
 		return canvasIO;
 	}
@@ -105,6 +121,11 @@ export class Problem780Visualizer {
 		canvasIO.ctx.textBaseline = "top";
 		canvasIO.ctx.font = `${FONT_SIZE}px monospace`;
 		canvasIO.ctx.fillText(text, 5, 5);
+	}
+
+	static render(y1: number, y2: number, triangles: number, xSign: 1 | -1, mode: Mode) {
+		const toriangulation = new DifferentYToriangulation(y1, y2, triangles, xSign);
+		document.body.appendChild(Problem780Visualizer.visualize(toriangulation, mode).canvas);
 	}
 
 	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound") {
@@ -203,7 +224,7 @@ export class ToriangulationGroup {
 		body.classList.add("group-body");
 		for(const element of this.elements) {
 			if(element instanceof Toriangulation) {
-				body.appendChild(Problem780Visualizer.visualize(element, "rotated").canvas);
+				body.appendChild(Problem780Visualizer.visualize(element, "overlay").canvas);
 			}
 			else {
 				body.appendChild(element.render());
@@ -227,3 +248,5 @@ export class ToriangulationGroup {
 }
 
 Problem780Visualizer.visualizeAll(100, "upper-bound");
+
+Problem780Visualizer.render(2, -2, 14, 1, "overlay"); // example of an invalid toriangulation
