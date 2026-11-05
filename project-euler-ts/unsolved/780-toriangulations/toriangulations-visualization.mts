@@ -1,19 +1,8 @@
 import { CanvasIO } from "../../../utils-ts/modules/CanvasIO.mjs";
-import { ArrayUtils } from "../../../utils-ts/modules/core-extensions/ArrayUtils.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 import { Problem780, Toriangulation } from "./toriangulations.mjs";
-
-const modularDistance = (num1: number, num2: number, modulo: number) => {
-	num1 = MathUtils.generalizedModulo(num1, modulo);
-	num2 = MathUtils.generalizedModulo(num2, modulo);
-	return ArrayUtils.minValue([
-		Math.abs(num2 - num1),
-		Math.abs(num2 + modulo - num1),
-		Math.abs(num2 - modulo - num1),
-	], Math.abs);
-};
 
 export class Problem780Visualizer {
 	static TRIANGLE_WIDTH = 50;
@@ -156,17 +145,6 @@ export class Problem780Visualizer {
 			}
 
 			byDimensions.set({ widthSq, heightSq }, [toriangulation]);
-		}
-		
-		for(const [{ widthSq, heightSq }, group] of byDimensions) {
-			if(group.length === 2) {
-				const [t1, t2] = group;
-				const angle1 = t1.symmetry1.angle();
-				const angle2 = t2.symmetry1.angle();
-				if(modularDistance(angle1, angle2, 2 * Math.PI / 6) < 1e-3) {
-					console.log(label, `Width = sqrt(${widthSq.toString(true)}), Height = sqrt(${heightSq.toString(true)})`);
-				}
-			}
 		}
 
 		return new ToriangulationGroup(
