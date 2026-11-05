@@ -4,6 +4,8 @@ import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 import { Problem780, Toriangulation } from "./toriangulations.mjs";
 
+type Mode = "rotated" | "unrotated";
+
 export class Problem780Visualizer {
 	static TRIANGLE_WIDTH = 50;
 	static ROW_HEIGHT = Problem780Visualizer.TRIANGLE_WIDTH * (Math.sqrt(3) / 2);
@@ -39,7 +41,7 @@ export class Problem780Visualizer {
 		return canvasIO;
 	}
 
-	static visualize(tiling: Toriangulation, rotate: boolean) {
+	static visualize(tiling: Toriangulation, mode: Mode) {
 		const canvasIO = Problem780Visualizer.initializeCanvas();
 		const symmetry1Row = new Vector(tiling.symmetry1.x, tiling.symmetry1.y * Math.sqrt(3) / 2);
 		const symmetry2Row = new Vector(tiling.symmetry2.x, tiling.symmetry2.y * Math.sqrt(3) / 2);
@@ -47,14 +49,14 @@ export class Problem780Visualizer {
 		canvasIO.fillCanvas("rgb(250, 250, 250)");
 		canvasIO.ctx.save();
 		canvasIO.ctx.translate(canvasIO.canvas.width / 2, canvasIO.canvas.height / 2);
-		if(rotate) {
+		if(mode === "rotated") {
 			const angle = symmetry1Row.angle();
 			canvasIO.ctx.rotate(-angle);
 		}
 		Problem780Visualizer.drawTriangles(tiling, canvasIO, center);
 		Problem780Visualizer.drawRect(canvasIO, symmetry1Row, symmetry2Row, center);
 		canvasIO.ctx.restore();
-		Problem780Visualizer.displayText(tiling, canvasIO, rotate);
+		Problem780Visualizer.displayText(tiling, canvasIO, mode);
 		return canvasIO;
 	}
 	private static drawTriangles(tiling: Toriangulation, canvasIO: CanvasIO, onscreenCenter: Vector) {
@@ -92,13 +94,12 @@ export class Problem780Visualizer {
 		canvasIO.ctx.fillStyle = "blue";
 		canvasIO.fillCircle(vertex4.x, vertex4.y, 5);
 	}
-	private static displayText(tiling: Toriangulation, canvasIO: CanvasIO, rotate: boolean) {
+	private static displayText(tiling: Toriangulation, canvasIO: CanvasIO, mode: Mode) {
 		const FONT_SIZE = 13;
 		canvasIO.ctx.fillStyle = "rgb(40, 40, 40)";
 		canvasIO.ctx.fillRect(0, 0, canvasIO.canvas.width, FONT_SIZE + 10);
 
-		const rotatedText = rotate ? "(rotated)" : "(unrotated)";
-		const text = `${tiling.getDisplayText()} ${rotatedText}`;
+		const text = `${tiling.getDisplayText()} (${mode})`;
 		canvasIO.ctx.fillStyle = "rgb(255, 255, 255)";
 		canvasIO.ctx.textAlign = "left";
 		canvasIO.ctx.textBaseline = "top";
@@ -202,7 +203,7 @@ export class ToriangulationGroup {
 		body.classList.add("group-body");
 		for(const element of this.elements) {
 			if(element instanceof Toriangulation) {
-				body.appendChild(Problem780Visualizer.visualize(element, true).canvas);
+				body.appendChild(Problem780Visualizer.visualize(element, "rotated").canvas);
 			}
 			else {
 				body.appendChild(element.render());
