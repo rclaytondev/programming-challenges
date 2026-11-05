@@ -1,8 +1,19 @@
 import { CanvasIO } from "../../../utils-ts/modules/CanvasIO.mjs";
+import { ArrayUtils } from "../../../utils-ts/modules/core-extensions/ArrayUtils.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
-import { DifferentYToriangulation, Problem780, Toriangulation } from "./toriangulations.mjs";
+import { Problem780, Toriangulation } from "./toriangulations.mjs";
+
+const modularDistance = (num1: number, num2: number, modulo: number) => {
+	num1 = MathUtils.generalizedModulo(num1, modulo);
+	num2 = MathUtils.generalizedModulo(num2, modulo);
+	return ArrayUtils.minValue([
+		Math.abs(num2 - num1),
+		Math.abs(num2 + modulo - num1),
+		Math.abs(num2 - modulo - num1),
+	], Math.abs);
+};
 
 export class Problem780Visualizer {
 	static TRIANGLE_WIDTH = 50;
@@ -146,6 +157,17 @@ export class Problem780Visualizer {
 
 			byDimensions.set({ widthSq, heightSq }, [toriangulation]);
 		}
+		
+		for(const [{ widthSq, heightSq }, group] of byDimensions) {
+			if(group.length === 2) {
+				const [t1, t2] = group;
+				const angle1 = t1.symmetry1.angle();
+				const angle2 = t2.symmetry1.angle();
+				if(modularDistance(angle1, angle2, 2 * Math.PI / 6) < 1e-3) {
+					console.log(label, `Width = sqrt(${widthSq.toString(true)}), Height = sqrt(${heightSq.toString(true)})`);
+				}
+			}
+		}
 
 		return new ToriangulationGroup(
 			[...byDimensions]
@@ -225,21 +247,4 @@ export class ToriangulationGroup {
 	}
 }
 
-// Problem780Visualizer.visualizeAll(100, "upper-bound");
-
-const ROTATE = false;
-
-for(const [y1, y2] of [[1, 3], [1, 5], [3, 1], [5, 1]]) {
-	for(const y1Sign of [-1, 1]) {
-		for(const y2Sign of [-1, 1]) {
-			for(const mSign of [-1, 1] as const) {
-				for(const triSign of [-1, 1] as const) {
-					const toriangulation = new DifferentYToriangulation(y1 * y1Sign, y2 * y2Sign, 28 * triSign, mSign);
-					if(toriangulation.widthSq().toString(true) === "21" && toriangulation.heightSq().toString(true) === "7") {
-						document.body.appendChild(Problem780Visualizer.visualize(toriangulation, ROTATE).canvas);
-					}
-				}
-			}
-		}
-	}
-}
+Problem780Visualizer.visualizeAll(100, "upper-bound");
