@@ -254,6 +254,3 @@ export class Problem780 {
 		return [...trivial, ...nontrivial];
 	}
 }
-
-// console.log(Problem780.toriangulations(6, "exact"));
-// debugger;
