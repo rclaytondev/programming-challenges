@@ -128,11 +128,11 @@ export class Problem780Visualizer {
 		document.body.appendChild(Problem780Visualizer.visualize(toriangulation, mode).canvas);
 	}
 
-	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound") {
+	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound", flat: boolean) {
 		const toriangulations = Problem780.toriangulations(triangles, triangleMode);
 		const label = triangleMode === "exact" ? `Tilings with ${triangles} triangles` : `Tilings with at most ${triangles} triangles`; 
 		const group = Problem780Visualizer.groupBySize(toriangulations, label);
-		document.body.appendChild(group.render());
+		document.body.appendChild((flat ? group.flat() : group).render());
 	}
 	static groupBySize(toriangulations: Toriangulation[], label: string) {
 		const bySize = new Map<number, Toriangulation[]>();
@@ -202,6 +202,18 @@ export class ToriangulationGroup {
 		}
 		return size;
 	}
+	flat(): ToriangulationGroup {
+		const newElements = [];
+		for(const element of this.elements) {
+			if(element instanceof Toriangulation) {
+				newElements.push(element);
+			}
+			else {
+				newElements.push(...element.flat().elements);
+			}
+		}
+		return new ToriangulationGroup(newElements, this.label);
+	}
 
 	render() {
 		const container = document.createElement("div");
@@ -247,6 +259,6 @@ export class ToriangulationGroup {
 	}
 }
 
-Problem780Visualizer.visualizeAll(100, "upper-bound");
+Problem780Visualizer.visualizeAll(100, "upper-bound", true);
 
 Problem780Visualizer.render(2, -2, 14, 1, "overlay"); // example of an invalid toriangulation
