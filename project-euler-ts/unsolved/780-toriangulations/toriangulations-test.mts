@@ -12,10 +12,10 @@ describe("Problem780.numToriangulations", () => {
 		assert.equal(toriangulations.length, 8);
 	});
 	
-	// it("can compute the number of toriangulations with at most 100 triangles", () => {
-	// 	const toriangulations = Problem780.toriangulations(100, "upper-bound");
-	// 	assert.equal(toriangulations.length, 8090);
-	// });
+	it("can compute the number of toriangulations with at most 100 triangles", () => {
+		const toriangulations = Problem780.toriangulations(100, "upper-bound");
+		assert.equal(toriangulations.length, 8090);
+	});
 });
 
 describe("DifferentYToriangulation.rotate60", () => {
