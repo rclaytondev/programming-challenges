@@ -1,6 +1,7 @@
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
+import { CountLogger } from "../../project-specific-utilities/CountLogger.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.mjs";
 import { CountArray } from "./CountArray.mjs";
@@ -152,8 +153,10 @@ export class Problem780 {
 		*/
 		const toriangulations = new CountArray<DifferentYToriangulation>(returnList);
 		if(triangleMode === "upper-bound") {
+			const logger = new CountLogger(n => 100 * n, triangles);
 			const iterables = [];
 			for(let m = 2; m <= triangles; m += 2) {
+				logger.countTo(m);
 				iterables.push(Problem780.nontrivialToriangulations(m, "exact", returnList));
 			}
 			return GeneratedIterable.concat(...iterables);
@@ -164,6 +167,12 @@ export class Problem780 {
 				for(const triangleSign of [1, -1]) {
 					for(const xSign of [1, -1] as const) {
 						const isValid = Problem780.isToriangulationValid(y1, -y2, xSign, triangles * triangleSign);
+						if(isValid) {
+							this.numValid ++;
+						}
+						else {
+							this.numInvalid ++;
+						}
 						if(isValid && !Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
 							toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
 						}
@@ -200,6 +209,9 @@ export class Problem780 {
 		const x2Valid = x.multiplyByInteger(k2).subtract(x2).isInteger();
 		return x1Valid && x2Valid;
 	}
+
+	static numValid = 0;
+	static numInvalid = 0;
 
 
 	static isStandard(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
