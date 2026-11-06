@@ -129,7 +129,7 @@ export class Problem780Visualizer {
 	}
 
 	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound", flat: boolean) {
-		const toriangulations = Problem780.toriangulations(triangles, triangleMode);
+		const toriangulations = Problem780.toriangulations(triangles, triangleMode, true);
 		toriangulations.assertCorrectLength();
 		const label = triangleMode === "exact" ? `Tilings with ${triangles} triangles` : `Tilings with at most ${triangles} triangles`; 
 		const group = Problem780Visualizer.groupBySize([...toriangulations], label);
@@ -260,6 +260,6 @@ export class ToriangulationGroup {
 	}
 }
 
-Problem780Visualizer.visualizeAll(100, "upper-bound", true);
+Problem780Visualizer.visualizeAll(100, "upper-bound", false);
 
 Problem780Visualizer.render(2, -2, 22, 1, "overlay"); // example of an invalid toriangulation produced by the algorithm

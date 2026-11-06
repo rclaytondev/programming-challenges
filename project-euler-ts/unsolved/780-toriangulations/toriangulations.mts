@@ -3,6 +3,7 @@ import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.mjs";
+import { CountArray } from "./CountArray.mjs";
 
 export abstract class Toriangulation {
 	/* Used for visualization. */
@@ -145,15 +146,15 @@ export class TrivialToriangulation extends Toriangulation {
 }
 
 export class Problem780 {
-	static nontrivialToriangulations(triangles: number, triangleMode: "exact" | "upper-bound"): GeneratedIterable<DifferentYToriangulation> {
+	static nontrivialToriangulations(triangles: number, triangleMode: "exact" | "upper-bound", returnList: boolean): GeneratedIterable<DifferentYToriangulation> {
 		/*
 		Returns the number of toriangulations coming from orthogonal pairs of translational symmetries that have different y-values.
 		*/
-		const toriangulations: DifferentYToriangulation[] = [];
+		const toriangulations = new CountArray<DifferentYToriangulation>(returnList);
 		if(triangleMode === "upper-bound") {
 			const iterables = [];
 			for(let m = 2; m <= triangles; m += 2) {
-				iterables.push(Problem780.nontrivialToriangulations(m, "exact"));
+				iterables.push(Problem780.nontrivialToriangulations(m, "exact", returnList));
 			}
 			return GeneratedIterable.concat(...iterables);
 		}
@@ -173,7 +174,7 @@ export class Problem780 {
 				}
 			}
 		}
-		return GeneratedIterable.fromArray(toriangulations);
+		return GeneratedIterable.fromIterable(toriangulations, toriangulations.length);
 	}
 	static discriminant(y1: number, y2: number, triangles: number) {
 		return (triangles / 2) ** 2 - 3 * (y1 * y2) ** 2;
@@ -249,9 +250,9 @@ export class Problem780 {
 		);
 	}
 
-	static toriangulations(triangles: number, triangleMode: "exact" | "upper-bound") {
+	static toriangulations(triangles: number, triangleMode: "exact" | "upper-bound", returnList: boolean) {
 		const trivial = Problem780.trivialToriangulations(triangles, triangleMode);
-		const nontrivial = Problem780.nontrivialToriangulations(triangles, triangleMode);
+		const nontrivial = Problem780.nontrivialToriangulations(triangles, triangleMode, returnList);
 		return GeneratedIterable.concat<Toriangulation>(trivial, nontrivial);
 	}
 }
