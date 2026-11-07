@@ -176,9 +176,6 @@ export class Problem780 {
 						if(isValid && !Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
 							toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
 						}
-						else {
-							Problem780.isToriangulationValid(y1, -y2, xSign, triangles * triangleSign);
-						}
 					}
 				}
 			}
