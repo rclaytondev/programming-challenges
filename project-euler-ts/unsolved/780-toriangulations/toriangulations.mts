@@ -193,7 +193,10 @@ export class Problem780 {
 		const gcd = MathUtils.gcd(y1, y2);
 		const k1 = y1 / gcd;
 		const k2 = y2 / gcd;
-		return (m * (1 - s1 * k1)) % y2 === 0 && (m * s1 * k2) % y2 === 0;
+		const generator1 = y2 / MathUtils.gcd(y2, 1 - s1 * k1);
+		const generator2 = y2 / MathUtils.gcd(y2, s1 * k2);
+		const generator = MathUtils.lcm(generator1, generator2);
+		return m % generator === 0;
 	}
 
 	static numValid = 0;
