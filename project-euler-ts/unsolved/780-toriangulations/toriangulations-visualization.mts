@@ -128,10 +128,10 @@ export class Problem780Visualizer {
 		document.body.appendChild(Problem780Visualizer.visualize(toriangulation, mode).canvas);
 	}
 
-	static visualizeAll(triangles: number, triangleMode: "exact" | "upper-bound", flat: boolean) {
-		const toriangulations = Problem780.toriangulations(triangles, triangleMode, true);
+	static visualizeAll(triangles: number, flat: boolean) {
+		const toriangulations = Problem780.toriangulations(triangles, true);
 		toriangulations.assertCorrectLength();
-		const label = triangleMode === "exact" ? `Tilings with ${triangles} triangles` : `Tilings with at most ${triangles} triangles`; 
+		const label = `Tilings with at most ${triangles} triangles`; 
 		const group = Problem780Visualizer.groupBySize([...toriangulations], label);
 		document.body.appendChild((flat ? group.flat() : group).render());
 	}
@@ -260,6 +260,6 @@ export class ToriangulationGroup {
 	}
 }
 
-Problem780Visualizer.visualizeAll(100, "upper-bound", false);
+Problem780Visualizer.visualizeAll(100, false);
 
 Problem780Visualizer.render(2, -2, 22, 1, "overlay"); // example of an invalid toriangulation produced by the algorithm

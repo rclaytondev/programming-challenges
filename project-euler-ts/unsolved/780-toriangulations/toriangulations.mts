@@ -1,7 +1,6 @@
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
-import { CountLogger } from "../../project-specific-utilities/CountLogger.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.mjs";
 import { CountArray } from "./CountArray.mjs";
@@ -147,34 +146,26 @@ export class TrivialToriangulation extends Toriangulation {
 }
 
 export class Problem780 {
-	static nontrivialToriangulations(triangles: number, triangleMode: "exact" | "upper-bound", returnList: boolean): GeneratedIterable<DifferentYToriangulation> {
+	static nontrivialToriangulations(maxTriangles: number, returnList: boolean): GeneratedIterable<DifferentYToriangulation> {
 		/*
 		Returns the number of toriangulations coming from orthogonal pairs of translational symmetries that have different y-values.
 		*/
 		const toriangulations = new CountArray<DifferentYToriangulation>(returnList);
-		if(triangleMode === "upper-bound") {
-			const logger = new CountLogger(n => 100 * n, triangles);
-			const iterables = [];
-			for(let m = 2; m <= triangles; m += 2) {
-				logger.countTo(m);
-				iterables.push(Problem780.nontrivialToriangulations(m, "exact", returnList));
-			}
-			return GeneratedIterable.concat(...iterables);
-		}
-
-		for(let y1 = 1; 3 * y1 ** 2 <= (triangles / 2) ** 2; y1 ++) {
-			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (triangles / 2) ** 2; y2 ++) {
-				for(const triangleSign of [1, -1]) {
-					for(const xSign of [1, -1] as const) {
-						const isValid = Problem780.isToriangulationValid(y1, -y2, xSign, triangles * triangleSign);
-						if(isValid) {
-							this.numValid ++;
-						}
-						else {
-							this.numInvalid ++;
-						}
-						if(isValid && !Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
-							toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
+		for(let triangles = 2; triangles <= maxTriangles; triangles += 2) {
+			for(let y1 = 1; 3 * y1 ** 2 <= (triangles / 2) ** 2; y1 ++) {
+				for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (triangles / 2) ** 2; y2 ++) {
+					for(const triangleSign of [1, -1]) {
+						for(const xSign of [1, -1] as const) {
+							const isValid = Problem780.isToriangulationValid(y1, -y2, xSign, triangles * triangleSign);
+							if(isValid) {
+								this.numValid ++;
+							}
+							else {
+								this.numInvalid ++;
+							}
+							if(isValid && !Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
+								toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
+							}
 						}
 					}
 				}
@@ -232,33 +223,28 @@ export class Problem780 {
 		return !(y1 > 0 && y2 < 0 && x1.geq(new Rational(y1, 2)));
 	}
 
-	static trivialToriangulations(triangles: number, triangleMode: "exact" | "upper-bound"): GeneratedIterable<TrivialToriangulation> {
-		if(triangleMode === "upper-bound") {
-			const iterables = [];
-			for(let i = 2; i <= triangles; i += 2) {
-				iterables.push(Problem780.trivialToriangulations(i, "exact"));
-			}
-			return GeneratedIterable.concat(...iterables);
-		}
-
-		if(triangles % 2 !== 0) { return GeneratedIterable.EMPTY<TrivialToriangulation>(); }
-		return new GeneratedIterable(
-			function*() {
-				for(const a of MathUtils.divisors(triangles / 2)) {
-					const b = (triangles / 2) / a;
-					if(b % 2 === 1) {
-						yield new TrivialToriangulation(a, (triangles / 2) / a, false);
-						yield new TrivialToriangulation(a, (triangles / 2) / a, true);
+	static trivialToriangulations(maxTriangles: number): GeneratedIterable<TrivialToriangulation> {
+		const iterables = [];
+		for(let triangles = 2; triangles <= maxTriangles; triangles += 2) {
+			iterables.push(new GeneratedIterable(
+				function*() {
+					for(const a of MathUtils.divisors(triangles / 2)) {
+						const b = (triangles / 2) / a;
+						if(b % 2 === 1) {
+							yield new TrivialToriangulation(a, (triangles / 2) / a, false);
+							yield new TrivialToriangulation(a, (triangles / 2) / a, true);
+						}
 					}
-				}
-			},
-			2 * MathUtils.divisors(triangles / 2).filter(a => a % 2 === 1).length,
-		);
+				},
+				2 * MathUtils.divisors(triangles / 2).filter(a => a % 2 === 1).length,
+			));
+		}
+		return GeneratedIterable.concat(...iterables);
 	}
 
-	static toriangulations(triangles: number, triangleMode: "exact" | "upper-bound", returnList: boolean) {
-		const trivial = Problem780.trivialToriangulations(triangles, triangleMode);
-		const nontrivial = Problem780.nontrivialToriangulations(triangles, triangleMode, returnList);
+	static toriangulations(triangles: number, returnList: boolean) {
+		const trivial = Problem780.trivialToriangulations(triangles);
+		const nontrivial = Problem780.nontrivialToriangulations(triangles, returnList);
 		return GeneratedIterable.concat<Toriangulation>(trivial, nontrivial);
 	}
 }
