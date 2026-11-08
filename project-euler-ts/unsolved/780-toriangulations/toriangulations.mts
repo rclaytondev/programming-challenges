@@ -195,16 +195,13 @@ export class Problem780 {
 	}
 	static isToriangulationValid(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
 		if(triangles % 2 !== 0) { return false; }
+		const m = triangles / 2;
 
-		const discriminant = Problem780.discriminant(y1, y2, triangles);
-		if(discriminant < 0) { return 0; }
+		const [s1, _] = MathUtils.bezoutCoefficients(y1, y2);
 		const gcd = MathUtils.gcd(y1, y2);
 		const k1 = y1 / gcd;
 		const k2 = y2 / gcd;
-		const [x, x1, x2] = Problem780.getXStep(y1, y2, xSign, triangles, discriminant);
-		const x1Valid = x.multiplyByInteger(k1).subtract(x1).isInteger();
-		const x2Valid = x.multiplyByInteger(k2).subtract(x2).isInteger();
-		return x1Valid && x2Valid;
+		return (m * (1 - s1 * k1)) % y2 === 0 && (m * s1 * k2) % y2 === 0;
 	}
 
 	static numValid = 0;
