@@ -150,10 +150,11 @@ export class Problem780 {
 		/*
 		Returns the number of toriangulations coming from orthogonal pairs of translational symmetries that have different y-values.
 		*/
+		maxTriangles = 2 * Math.floor(maxTriangles / 2);
 		const toriangulations = new CountArray<DifferentYToriangulation>(returnList);
-		for(let triangles = 2; triangles <= maxTriangles; triangles += 2) {
-			for(let y1 = 1; 3 * y1 ** 2 <= (triangles / 2) ** 2; y1 ++) {
-				for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (triangles / 2) ** 2; y2 ++) {
+		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
+			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
+				for(let triangles = maxTriangles; (triangles / 2) ** 2 >= 3 * (y1 * y2) ** 2; triangles -= 2) {
 					for(const triangleSign of [1, -1]) {
 						for(const xSign of [1, -1] as const) {
 							const isValid = Problem780.isToriangulationValid(y1, -y2, xSign, triangles * triangleSign);
