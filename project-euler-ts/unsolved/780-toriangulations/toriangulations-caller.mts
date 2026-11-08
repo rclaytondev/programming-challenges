@@ -1,3 +1,5 @@
+/* eslint-disable no-console, no-debugger */
+
 import { Problem780 } from "./toriangulations.mjs";
 
 console.time();
