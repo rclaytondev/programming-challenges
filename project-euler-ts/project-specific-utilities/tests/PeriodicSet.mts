@@ -23,6 +23,16 @@ describe("PeriodicSet.numTermsBelow", () => {
 		assert.equal(result, 5); // 1, 3, 5, 7, 9
 	});
 });
+describe("PeriodicSet.lastLeq", () => {
+	it("returns the largest integer less than or equal to the upper bound that has the given remainder", () => {
+		assert.equal(PeriodicSet.lastLeq(14, 0, 4), 12);
+		assert.equal(PeriodicSet.lastLeq(14, 1, 4), 13);
+		assert.equal(PeriodicSet.lastLeq(14, 2, 4), 14);
+		assert.equal(PeriodicSet.lastLeq(14, 3, 4), 11);
+		assert.equal(PeriodicSet.lastLeq(14, 4, 4), 12);
+		assert.equal(PeriodicSet.lastLeq(14, 5, 4), 13);
+	});
+});
 describe("PeriodicSet.intersection", () => {
 	it("correctly computes the set of numbers that are in both sets", () => {
 		const set1 = new PeriodicSet(5, [1, 3]);

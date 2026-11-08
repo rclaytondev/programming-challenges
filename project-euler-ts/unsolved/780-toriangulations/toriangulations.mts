@@ -1,6 +1,7 @@
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
+import { PeriodicSet } from "../../project-specific-utilities/PeriodicSet.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.mjs";
 import { CountArray } from "./CountArray.mjs";
@@ -154,17 +155,12 @@ export class Problem780 {
 		const toriangulations = new CountArray<DifferentYToriangulation>(returnList);
 		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
-				for(let triangles = maxTriangles; (triangles / 2) ** 2 >= 3 * (y1 * y2) ** 2; triangles -= 2) {
+				const triangleStep = Problem780.triangleStep(y1, -y2);
+				const last = PeriodicSet.lastLeq(maxTriangles, 0, triangleStep);
+				for(let triangles = last; (triangles / 2) ** 2 >= 3 * (y1 * y2) ** 2; triangles -= triangleStep) {
 					for(const triangleSign of [1, -1]) {
 						for(const xSign of [1, -1] as const) {
-							const isValid = Problem780.isToriangulationValid(y1, -y2, xSign, triangles * triangleSign);
-							if(isValid) {
-								this.numValid ++;
-							}
-							else {
-								this.numInvalid ++;
-							}
-							if(isValid && !Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
+							if(!Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
 								toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
 							}
 						}
@@ -185,22 +181,19 @@ export class Problem780 {
 		const x = x1.multiplyByInteger(s1).add(x2.multiplyByInteger(s2));
 		return [x, x1, x2] as [SqrtPlusRational, SqrtPlusRational, SqrtPlusRational];
 	}
-	static isToriangulationValid(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
-		if(triangles % 2 !== 0) { return false; }
-		const m = triangles / 2;
-
+	static triangleStep(y1: number, y2: number) {
 		const [s1, _] = MathUtils.bezoutCoefficients(y1, y2);
 		const gcd = MathUtils.gcd(y1, y2);
 		const k1 = y1 / gcd;
 		const k2 = y2 / gcd;
 		const generator1 = y2 / MathUtils.gcd(y2, 1 - s1 * k1);
 		const generator2 = y2 / MathUtils.gcd(y2, s1 * k2);
-		const generator = MathUtils.lcm(generator1, generator2);
-		return m % generator === 0;
+		return 2 * MathUtils.lcm(generator1, generator2);
 	}
-
-	static numValid = 0;
-	static numInvalid = 0;
+	static isToriangulationValid(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
+		const generator = Problem780.triangleStep(y1, y2);
+		return triangles % generator === 0;
+	}
 
 
 	static isStandard(y1: number, y2: number, xSign: 1 | -1, triangles: number) {

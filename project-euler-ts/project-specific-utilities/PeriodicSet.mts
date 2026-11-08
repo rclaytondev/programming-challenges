@@ -29,6 +29,12 @@ export class PeriodicSet {
 		return new PeriodicSet(period, offsets);
 	}
 
+	static lastLeq(upperBound: number, remainder: number, modulo: number) {
+		remainder = MathUtils.generalizedModulo(remainder, modulo);
+		const result = modulo * Math.floor(upperBound / modulo) + remainder;
+		return (result <= upperBound) ? result : result - modulo;
+	}
+
 	includes(num: number) {
 		return this.offsets.includes(modNonzero(num, this.period));
 	}
