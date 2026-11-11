@@ -194,6 +194,31 @@ export class Problem780 {
 		const generator = Problem780.triangleStep(y1, y2);
 		return triangles % generator === 0;
 	}
+	static naiveDuplicates(maxTriangles: number, returnList: boolean) {
+		/*
+		Returns the number of pairs of orthogonal translational symmetries ((x1, y1), (x2, y2)) of the standard tiling such that:
+		- y1 > 0 and y2 < 0
+		- (x1, y1) is not in the 60-degree bottom-right sector (including the boundary).
+		*/
+		maxTriangles = 2 * Math.floor(maxTriangles / 2);
+		const duplicates = new CountArray<DifferentYToriangulation>(returnList);
+		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
+			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
+				const triangleStep = Problem780.triangleStep(y1, -y2);
+				const last = PeriodicSet.lastLeq(maxTriangles, 0, triangleStep);
+				for(let triangles = last; (triangles / 2) ** 2 >= 3 * (y1 * y2) ** 2; triangles -= triangleStep) {
+					for(const triangleSign of [1, -1]) {
+						for(const xSign of [1, -1] as const) {
+							if(Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
+								duplicates.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
+							}
+						}
+					}
+				}
+			}
+		}
+		return GeneratedIterable.fromIterable(duplicates);
+	}
 
 
 	static isStandard(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
