@@ -135,6 +135,13 @@ export class Problem780Visualizer {
 		const group = Problem780Visualizer.groupBySize([...toriangulations], label);
 		document.body.appendChild((flat ? group.flat() : group).render());
 	}
+	static visualizeDuplicates(triangles: number, flat: boolean) {
+		const toriangulations = Problem780.naiveDuplicates(triangles, true);
+		toriangulations.assertCorrectLength();
+		const label = `Standard tilings with at most ${triangles} triangles, with the first symmetry not in the bottom-right 60-degree sector`;
+		const group = Problem780Visualizer.groupBySize([...toriangulations], label);
+		document.body.appendChild((flat ? group.flat() : group).render());
+	}
 	static groupBySize(toriangulations: Toriangulation[], label: string) {
 		const bySize = new Map<number, Toriangulation[]>();
 		for(const toriangulation of toriangulations) {
@@ -260,6 +267,4 @@ export class ToriangulationGroup {
 	}
 }
 
-Problem780Visualizer.visualizeAll(100, false);
-
-Problem780Visualizer.render(2, -2, 22, 1, "overlay"); // example of an invalid toriangulation produced by the algorithm
+Problem780Visualizer.visualizeDuplicates(30, true);
