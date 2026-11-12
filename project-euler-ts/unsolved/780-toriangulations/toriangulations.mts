@@ -3,6 +3,7 @@ import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
 import { PeriodicSet } from "../../project-specific-utilities/PeriodicSet.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
+import { HashMap } from "../../solved/327-rooms-of-doom/HashMap.mjs";
 import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.mjs";
 import { CountArray } from "./CountArray.mjs";
 
@@ -46,6 +47,28 @@ export class DifferentYToriangulation extends Toriangulation {
 		this.y2 = y2;
 		this.triangles = triangles;
 		this.xSign = xSign;
+	}
+	static fromStandard(x1: Rational, yRow1: number, x2: Rational, yRow2: number) {
+		const widthSq = x1.squared().add(new Rational(3 * yRow1 ** 2, 4));
+		const heightSq = x2.squared().add(new Rational(3 * yRow2 ** 2, 4));
+		const areaSq = widthSq.multiply(heightSq);
+		const trianglesSq = areaSq.multiply(new Rational(16, 3)).toInteger();
+		if(!MathUtils.isSquare(trianglesSq)) {
+			throw new Error("Cannot construct toriangulation from standard symmetry pair - the number of triangles was not an integer.");
+		}
+		const triangles = Math.sqrt(trianglesSq);
+		if(triangles % 2 !== 0) {
+			throw new Error("Cannot construct toriangulation from standard symmetry pair - the number of triangles was not even.");
+		}
+		for(const xSign of [1, -1] as const) {
+			for(const triangleSign of [1, -1]) {
+				const [_xStep, actualX1, actualX2] = Problem780.getXStep(yRow1, yRow2, xSign, triangles * triangleSign);
+				if(actualX1.equalsRational(x1) && actualX2.equalsRational(x2)) {
+					return new DifferentYToriangulation(yRow1, yRow2, triangles * triangleSign, xSign);
+				}
+			}
+		}
+		throw new Error("Could not find a set of parameters that produced the given pair of symmetries.");
 	}
 
 	getDisplayText(): string {
@@ -218,6 +241,53 @@ export class Problem780 {
 			}
 		}
 		return GeneratedIterable.fromIterable(duplicates);
+	}
+	static duplicates(maxTriangles: number, returnList: boolean) {
+		const symmetries = new HashMap<SqrtPlusRational, [Rational, number][]>([], s => s.toString(true));
+		for(let yRow = 1; 3 * yRow ** 2 <= (maxTriangles / 2) ** 2; yRow ++) {
+			const startXNum = (yRow % 2 === 0) ? 2 : 1;
+			for(let xNum = startXNum; xNum ** 2 + 3 * yRow ** 2 <= 3 * maxTriangles ** 2; xNum += 2) {
+				for(const xSign of [1, -1]) {
+					for(const ySign of [1, -1]) {
+						const x = new Rational(xNum * xSign, 2);
+						const y = new SqrtPlusRational(3, yRow * ySign, 0, 2);
+						const ratio = y.divideByRational(x);
+						const symmetriesList = symmetries.get(ratio);
+						if(symmetriesList != undefined) {
+							symmetriesList.push([x, yRow * ySign]);
+						}
+						else {
+							symmetries.set(ratio, [[x, yRow * ySign]]);
+						}
+					}
+				}
+			}
+		}
+
+
+		const toriangulations = new CountArray<DifferentYToriangulation>(returnList);
+		const maxAreaSq = new Rational(3 * maxTriangles ** 2, 16);
+		for(const [ratio1, symmetries1] of symmetries.entries()) {
+			const ratio2 = ratio1.opposite().inverse();
+			const symmetries2 = symmetries.get(ratio2);
+			if(!symmetries2) { continue; }
+			for(const symmetry1 of symmetries1) {
+				const [x1, y1] = symmetry1;
+				const duplicate = (y1 >= 0 && x1.isLessThan(new Rational(y1, 2)));
+				if(!duplicate) { continue; }
+				const widthSq = x1.squared().add(new Rational(3 * y1 ** 2, 4));
+				for(const symmetry2 of symmetries2) {
+					const [x2, y2] = symmetry2;
+					if(y2 >= 0) { continue; }
+					const heightSq = x2.squared().add(new Rational(3 * y2 ** 2, 4));
+					const areaSq = widthSq.multiply(heightSq);
+					if(areaSq.isLessThanOrEqualTo(maxAreaSq)) {
+						toriangulations.pushLazy(() => DifferentYToriangulation.fromStandard(x1, y1, x2, y2));
+					}
+				}
+			}
+		}
+		return toriangulations;
 	}
 
 

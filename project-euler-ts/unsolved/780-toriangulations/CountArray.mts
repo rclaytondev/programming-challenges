@@ -13,6 +13,14 @@ export class CountArray<T> {
 			this.#items.push(...items);
 		}
 	}
+	pushLazy(getItem: () => T) {
+		if(typeof this.#items === "number") {
+			this.#items ++;
+		}
+		else {
+			this.#items.push(getItem());
+		}
+	}
 
 	get length() {
 		return (typeof this.#items === "number") ? this.#items : this.#items.length;

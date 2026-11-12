@@ -137,7 +137,6 @@ export class Problem780Visualizer {
 	}
 	static visualizeDuplicates(triangles: number, flat: boolean) {
 		const toriangulations = Problem780.naiveDuplicates(triangles, true);
-		toriangulations.assertCorrectLength();
 		const label = `Standard tilings with at most ${triangles} triangles, with the first symmetry not in the bottom-right 60-degree sector`;
 		const group = Problem780Visualizer.groupBySize([...toriangulations], label);
 		document.body.appendChild((flat ? group.flat() : group).render());

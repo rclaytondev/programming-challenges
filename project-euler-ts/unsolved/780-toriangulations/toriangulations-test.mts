@@ -33,29 +33,29 @@ describe("Problem780.isToriangulationValid", () => {
 	});
 });
 
-describe("Problem780.naiveDuplicates", () => {
+describe("Problem780.duplicates", () => {
 	it("works for an input of 4", () => {
-		const duplicates = Problem780.naiveDuplicates(4, true);
+		const duplicates = Problem780.duplicates(4, true);
 		assert.equal(duplicates.length, 2);
 	});
 	it("works for an input of 8", () => {
-		const duplicates = Problem780.naiveDuplicates(8, true);
+		const duplicates = Problem780.duplicates(8, true);
 		assert.equal(duplicates.length, 6);
 	});
 	it("works for an input of 10", () => {
-		const duplicates = Problem780.naiveDuplicates(10, true);
+		const duplicates = Problem780.duplicates(10, true);
 		assert.equal(duplicates.length, 6);
 	});
 	it("works for an input of 12", () => {
-		const duplicates = Problem780.naiveDuplicates(12, true);
+		const duplicates = Problem780.duplicates(12, true);
 		assert.equal(duplicates.length, 10);
 	});
 	it("works for an input of 26", () => {
-		const duplicates = Problem780.naiveDuplicates(26, true);
+		const duplicates = Problem780.duplicates(26, true);
 		assert.equal(duplicates.length, 28);
 	});
 	it("works for an input of 28", () => {
-		const duplicates = Problem780.naiveDuplicates(28, true);
+		const duplicates = Problem780.duplicates(28, true);
 		assert.equal(duplicates.length, 40);
 	});
 });

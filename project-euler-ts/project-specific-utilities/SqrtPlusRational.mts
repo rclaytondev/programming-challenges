@@ -154,6 +154,17 @@ export class SqrtPlusRational {
 			this.denominator * other.denominator,
 		);
 	}
+	divideByRational(num: Rational) {
+		if(num.numerator === 0) {
+			throw new Error("Cannot divide by zero.");
+		}
+		return new SqrtPlusRational(
+			this.numberInSqrt,
+			this.sqrtCoefficient * num.denominator,
+			this.rationalPart * num.denominator,
+			this.denominator * num.numerator,
+		);
+	}
 	squared() {
 		return this.multiply(this);
 	}
@@ -181,6 +192,9 @@ export class SqrtPlusRational {
 		const sameCoef = new Rational(num1.sqrtCoefficient, num1.denominator).equals(new Rational(num2.sqrtCoefficient, num2.denominator));
 		const sameRational = new Rational(num1.rationalPart, num1.denominator).equals(new Rational(num2.rationalPart, num2.denominator));
 		return (sameSqrt && sameCoef && sameRational);
+	}
+	equalsRational(rational: Rational) {
+		return this.isRational() && this.toRational().equals(rational);
 	}
 
 	compare(rational: Rational) {
