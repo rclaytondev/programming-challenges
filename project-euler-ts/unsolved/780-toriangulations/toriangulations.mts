@@ -78,6 +78,10 @@ export class DifferentYToriangulation extends Toriangulation {
 		return Math.abs(this.triangles);
 	}
 
+	toString() {
+		return `(${this.y1}, ${this.y2}, ${this.triangles}, ${this.xSign})`;
+	}
+
 	widthSq() {
 		const [_xStep, x1, _x2] = Problem780.getXStep(this.y1, this.y2, this.xSign, this.triangles);
 		return x1.squared().addRational(new Rational(3 * this.y1 * this.y1, 4));
@@ -183,15 +187,14 @@ export class Problem780 {
 				for(let triangles = last; (triangles / 2) ** 2 >= 3 * (y1 * y2) ** 2; triangles -= triangleStep) {
 					for(const triangleSign of [1, -1]) {
 						for(const xSign of [1, -1] as const) {
-							if(!Problem780.isDuplicate(y1, -y2, xSign, triangles * triangleSign)) {
-								toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
-							}
+							toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
 						}
 					}
 				}
 			}
 		}
-		return GeneratedIterable.fromIterable(toriangulations, toriangulations.length);
+		const duplicates = Problem780.duplicates(maxTriangles, returnList);
+		return GeneratedIterable.fromIterable(toriangulations, toriangulations.length).removeByHash(duplicates);
 	}
 	static discriminant(y1: number, y2: number, triangles: number) {
 		return (triangles / 2) ** 2 - 3 * (y1 * y2) ** 2;
@@ -287,7 +290,7 @@ export class Problem780 {
 				}
 			}
 		}
-		return toriangulations;
+		return GeneratedIterable.fromIterable(toriangulations, toriangulations.length);
 	}
 
 
