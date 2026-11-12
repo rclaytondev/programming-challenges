@@ -183,14 +183,19 @@ export class Problem780 {
 		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
 				const triangleStep = Problem780.triangleStep(y1, -y2);
-				const last = PeriodicSet.lastLeq(maxTriangles, 0, triangleStep);
-				for(let triangles = last; (triangles / 2) ** 2 >= 3 * (y1 * y2) ** 2; triangles -= triangleStep) {
-					for(const triangleSign of [1, -1]) {
-						for(const xSign of [1, -1] as const) {
-							toriangulations.push(new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign));
+				const first = Math.ceil(Math.sqrt(12) * y1 * y2);
+				const firstMultiple = triangleStep * Math.ceil(first / triangleStep);
+				const lastMultiple = PeriodicSet.lastLeq(maxTriangles, 0, triangleStep);
+				const numMultiples = (lastMultiple - firstMultiple) / triangleStep + 1;
+				toriangulations.pushAll(function*() {
+					for(let triangles = lastMultiple; triangles >= firstMultiple; triangles -= triangleStep) {
+						for(const triangleSign of [1, -1]) {
+							for(const xSign of [1, -1] as const) {
+								yield new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign);
+							}
 						}
 					}
-				}
+				}, numMultiples);
 			}
 		}
 		const duplicates = Problem780.duplicates(maxTriangles, returnList);
