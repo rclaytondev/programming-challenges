@@ -117,6 +117,22 @@ export class DifferentYToriangulation extends Toriangulation {
 	}
 }
 
+export class StandardToriangulation extends DifferentYToriangulation {
+	x1: Rational;
+	x2: Rational;
+
+	constructor(x1: Rational, yRow1: number, x2: Rational, yRow2: number) {
+		const toriangulation = DifferentYToriangulation.fromStandard(x1, yRow1, x2, yRow2);
+		super(toriangulation.y1, toriangulation.y2, toriangulation.triangles, toriangulation.xSign);
+		this.x1 = x1;
+		this.x2 = x2;
+	}
+
+	getDisplayText(): string {
+		return `Standard: (${this.x1.toNumber()}, ${this.y1}) and (${this.x2.toNumber()}, ${this.y2}) with m=${this.triangles / 2}`;
+	}
+}
+
 export class TrivialToriangulation extends Toriangulation {
 	rowLength: number;
 	rows: number;
@@ -287,7 +303,7 @@ export class Problem780 {
 					for(let k2 = 1; k2 * k1 <= maxMultiplier; k2 ++) {
 						const sign1 = Math.sign(y1);
 						const sign2 = -Math.sign(y2);
-						yield DifferentYToriangulation.fromStandard(
+						yield new StandardToriangulation(
 							x1.multiply(new Rational(sign1 * k1)), y1 * k1 * sign1,
 							x2.multiply(new Rational(sign2 * k2)), y2 * k2 * sign2,
 						);
