@@ -29,6 +29,18 @@ export class CountArray<T> {
 			this.#items.push(...getItems());
 		}
 	}
+	map<S>(callback: (v: T) => S) {
+		if(typeof this.#items === "number") {
+			const result = new CountArray<S>(false);
+			(result.#items as number) += this.#items;
+			return result;
+		}
+		else {
+			const result = new CountArray<S>(true);
+			(result.#items as S[]).push(...this.#items.map(callback));
+			return result;
+		}
+	}
 
 	get length() {
 		return (typeof this.#items === "number") ? this.#items : this.#items.length;

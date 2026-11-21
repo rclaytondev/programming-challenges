@@ -3,7 +3,6 @@ import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
 import { PeriodicSet } from "../../project-specific-utilities/PeriodicSet.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
-import { HashMap } from "../../solved/327-rooms-of-doom/HashMap.mjs";
 import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.mjs";
 import { CountArray } from "./CountArray.mjs";
 
@@ -267,51 +266,82 @@ export class Problem780 {
 		return GeneratedIterable.fromIterable(duplicates);
 	}
 	static duplicates(maxTriangles: number, returnList: boolean) {
-		const symmetries = new HashMap<SqrtPlusRational, [Rational, number]>([], s => s.toString(true));
-		for(let yRow = 1; 3 * yRow ** 2 <= (maxTriangles / 2) ** 2; yRow ++) {
-			const startXNum = (yRow % 2 === 0) ? 2 : 1;
-			for(let xNum = startXNum; xNum ** 2 + 3 * yRow ** 2 <= 3 * maxTriangles ** 2; xNum += 2) {
-				for(const xSign of [1, -1]) {
-					const x = new Rational(xNum * xSign, 2);
-					const xDiff = x.subtract(new Rational(yRow, 2)).toInteger();
-					if(MathUtils.gcd(xDiff, yRow) !== 1) { continue; }
-					const y = new SqrtPlusRational(3, yRow, 0, 2);
-					const ratio = y.divideByRational(x);
-					symmetries.set(ratio, [x, yRow]);
+		const duplicates = new CountArray<DifferentYToriangulation>(returnList);
+		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
+			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
+				const duplicatesInRow = Problem780.duplicatesByRow(y1, -y2, maxTriangles, returnList);
+				duplicates.pushAll(() => duplicatesInRow, duplicatesInRow.length);
+			}
+		}
+		return GeneratedIterable.fromIterable(duplicates, duplicates.length);
+	}
+	static isDuplicateSymmetryPair(x1: Rational, y1: number, x2: Rational, y2: number, maxTriangles: number) {
+		if(y1 < 0) {
+			[x1, y1, x2, y2] = [x2, y2, x1, y1];
+		}
+		const widthSq = x1.squared().add(new Rational(3 * y1 ** 2, 4));
+		const heightSq = x2.squared().add(new Rational(3 * y2 ** 2, 4));
+		const areaSq = widthSq.multiply(heightSq);
+		const maxAreaSq = new Rational(3 * maxTriangles ** 2, 16);
+		return (
+			areaSq.isLessThanOrEqualTo(maxAreaSq)
+			&& x1.isLessThan(new Rational(y1, 2))
+		);
+	}
+	static duplicatesByRow(y1: number, y2: number, maxTriangles: number, returnList: boolean): CountArray<StandardToriangulation> {
+		const duplicates = new CountArray<StandardToriangulation>(returnList);
+		if(y1 % 2 === 0 && y2 % 2 === 0) {
+			const yProduct = Math.abs(3 * (y1 / 2) * (y2 / 2));
+			for(const x1 of MathUtils.divisors(yProduct)) {
+				const x2 = yProduct / x1;
+				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, new Rational(x2), y2, maxTriangles)) {
+					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, new Rational(x2), y2));
+				}
+				if(Problem780.isDuplicateSymmetryPair(new Rational(-x1), y1, new Rational(-x2), y2, maxTriangles)) {
+					duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, new Rational(-x2), y2));
 				}
 			}
 		}
-
-
-		const toriangulations = new CountArray<DifferentYToriangulation>(returnList);
-		const maxAreaSq = new Rational(3 * maxTriangles ** 2, 16);
-		for(const [ratio1, symmetry1] of symmetries.entries()) {
-			const ratio2 = ratio1.opposite().inverse();
-			const symmetry2 = symmetries.get(ratio2);
-			const [x1, y1] = symmetry1;
-			if(!symmetry2) { continue; }
-			const duplicate = (x1.isLessThan(new Rational(y1, 2)));
-			if(!duplicate) { continue; }
-			const [x2, y2] = symmetry2;
-			const widthSq = x1.squared().add(new Rational(3 * y1 ** 2, 4));
-			const heightSq = x2.squared().add(new Rational(3 * y2 ** 2, 4));
-			const areaSq = widthSq.multiply(heightSq);
-			const maxMultiplier = Math.floor(Math.sqrt(maxAreaSq.divide(areaSq).floor()));
-			const count = Problem780.divisorCountSum(maxMultiplier);
-			toriangulations.pushAll(function*() {
-				for(let k1 = 1; k1 <= maxMultiplier; k1 ++) {
-					for(let k2 = 1; k2 * k1 <= maxMultiplier; k2 ++) {
-						const sign1 = Math.sign(y1);
-						const sign2 = -Math.sign(y2);
-						yield new StandardToriangulation(
-							x1.multiply(new Rational(sign1 * k1)), y1 * k1 * sign1,
-							x2.multiply(new Rational(sign2 * k2)), y2 * k2 * sign2,
-						);
-					}
+		else if(y1 % 2 === 0 && y2 % 2 !== 0) {
+			const yProduct = Math.abs(3 * y1 * y2);
+			for(const divisor1 of MathUtils.divisors(yProduct)) {
+				if(divisor1 % 2 !== 0) { continue; }
+				const x1 = divisor1 / 2;
+				const otherDivisor = yProduct / divisor1;
+				if(otherDivisor % 2 === 0) { continue; }
+				const x2 = new Rational((otherDivisor - 1) / 2).add(new Rational(1, 2));
+				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, x2, y2, maxTriangles)) {
+					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, x2, y2));
 				}
-			}, count);
+				if(Problem780.isDuplicateSymmetryPair(new Rational(-x1), y1, x2.opposite(), y2, maxTriangles)) {
+					duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, x2.opposite(), y2));
+				}
+			}
 		}
-		return GeneratedIterable.fromIterable(toriangulations, toriangulations.length);
+		else if(y1 % 2 !== 0 && y2 % 2 === 0) {
+			return Problem780.duplicatesByRow(y2, y1, maxTriangles, returnList).map((tiling: StandardToriangulation) => 
+				new StandardToriangulation(tiling.x2, tiling.y2, tiling.x1, tiling.y1),
+			);
+		}
+		else {
+			/* y1 and y2 are both odd */
+			const HALF = new Rational(1, 2);
+			const yProduct = Math.abs(3 * y1 * y2);
+			for(const divisor1 of MathUtils.divisors(yProduct)) {
+				const x1Floor = (divisor1 - 1) / 2;
+				const divisor2 = yProduct / divisor1;
+				const x2Floor = (divisor2 - 1) / 2;
+				const x1 = new Rational(x1Floor).add(HALF);
+				const x2 = new Rational(x2Floor).add(HALF);
+				if(Problem780.isDuplicateSymmetryPair(x1, y1, x2, y2, maxTriangles)) {
+					duplicates.pushLazy(() => new StandardToriangulation(x1, y1, x2, y2));
+				}
+				if(Problem780.isDuplicateSymmetryPair(x1.opposite(), y1, x2.opposite(), y2, maxTriangles)) {
+					duplicates.pushLazy(() => new StandardToriangulation(x1.opposite(), y1, x2.opposite(), y2));
+				}
+			}
+		}
+		return duplicates;
 	}
 	static divisorCountSum(num: number) {
 		let count = 0;
