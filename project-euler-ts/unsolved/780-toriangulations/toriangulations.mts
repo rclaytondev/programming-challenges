@@ -86,18 +86,18 @@ export class Problem780 {
 		}
 		return GeneratedIterable.fromIterable(duplicates, duplicates.length);
 	}
-	static isDuplicateSymmetryPair(x1: Rational, y1: number, x2: Rational, y2: number, maxTriangles: number) {
-		if(y1 < 0) {
-			[x1, y1, x2, y2] = [x2, y2, x1, y1];
-		}
+	static isTrianglesSmall(x1: Rational, y1: number, x2: Rational, y2: number, maxTriangles: number) {
 		const widthSq = x1.squared().add(new Rational(3 * y1 ** 2, 4));
 		const heightSq = x2.squared().add(new Rational(3 * y2 ** 2, 4));
 		const areaSq = widthSq.multiply(heightSq);
 		const maxAreaSq = new Rational(3 * maxTriangles ** 2, 16);
-		return (
-			areaSq.isLessThanOrEqualTo(maxAreaSq)
-			&& x1.isLessThan(new Rational(y1, 2))
-		);
+		return areaSq.isLessThanOrEqualTo(maxAreaSq);
+	}
+	static isDuplicateSymmetryPair(x1: Rational, y1: number, x2: Rational, y2: number) {
+		if(y1 < 0) {
+			[x1, y1, x2, y2] = [x2, y2, x1, y1];
+		}
+		return x1.isLessThan(new Rational(y1, 2));
 	}
 	static duplicatesByRow(y1: number, y2: number, maxTriangles: number, returnList: boolean): CountArray<StandardToriangulation> {
 		const duplicates = new CountArray<StandardToriangulation>(returnList);
@@ -105,12 +105,14 @@ export class Problem780 {
 			const yProduct = Math.abs(3 * (y1 / 2) * (y2 / 2));
 			for(const x1 of Problem780.cache.divisors(yProduct)) {
 				const x2 = yProduct / x1;
-				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, new Rational(x2), y2, maxTriangles)) {
+				if(!Problem780.isTrianglesSmall(new Rational(x1), y1, new Rational(x2), y2, maxTriangles)) {
+					continue;
+				}
+
+				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, new Rational(x2), y2)) {
 					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, new Rational(x2), y2));
 				}
-				if(Problem780.isDuplicateSymmetryPair(new Rational(-x1), y1, new Rational(-x2), y2, maxTriangles)) {
-					duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, new Rational(-x2), y2));
-				}
+				duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, new Rational(-x2), y2));
 			}
 		}
 		else if(y1 % 2 === 0 && y2 % 2 !== 0) {
@@ -121,12 +123,13 @@ export class Problem780 {
 				const otherDivisor = yProduct / divisor1;
 				if(otherDivisor % 2 === 0) { continue; }
 				const x2 = new Rational((otherDivisor - 1) / 2).add(new Rational(1, 2));
-				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, x2, y2, maxTriangles)) {
+				if(!Problem780.isTrianglesSmall(new Rational(x1), y1, x2, y2, maxTriangles)) {
+					continue;
+				}
+				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, x2, y2)) {
 					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, x2, y2));
 				}
-				if(Problem780.isDuplicateSymmetryPair(new Rational(-x1), y1, x2.opposite(), y2, maxTriangles)) {
-					duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, x2.opposite(), y2));
-				}
+				duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, x2.opposite(), y2));
 			}
 		}
 		else if(y1 % 2 !== 0 && y2 % 2 === 0) {
@@ -144,12 +147,13 @@ export class Problem780 {
 				const x2Floor = (divisor2 - 1) / 2;
 				const x1 = new Rational(x1Floor).add(HALF);
 				const x2 = new Rational(x2Floor).add(HALF);
-				if(Problem780.isDuplicateSymmetryPair(x1, y1, x2, y2, maxTriangles)) {
+				if(!Problem780.isTrianglesSmall(x1, y1, x2, y2, maxTriangles)) {
+					continue;
+				}
+				if(Problem780.isDuplicateSymmetryPair(x1, y1, x2, y2)) {
 					duplicates.pushLazy(() => new StandardToriangulation(x1, y1, x2, y2));
 				}
-				if(Problem780.isDuplicateSymmetryPair(x1.opposite(), y1, x2.opposite(), y2, maxTriangles)) {
-					duplicates.pushLazy(() => new StandardToriangulation(x1.opposite(), y1, x2.opposite(), y2));
-				}
+				duplicates.pushLazy(() => new StandardToriangulation(x1.opposite(), y1, x2.opposite(), y2));
 			}
 		}
 		return duplicates;
