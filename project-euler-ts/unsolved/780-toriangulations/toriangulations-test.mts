@@ -1,5 +1,5 @@
 import { describe, it } from "mocha";
-import { DifferentYToriangulation, Problem780 } from "./toriangulations.mjs";
+import { DifferentYToriangulation, DivisorCache, Problem780 } from "./toriangulations.mjs";
 import { assert } from "chai";
 
 describe("Problem780.numToriangulations", () => {
@@ -62,5 +62,18 @@ describe("Problem780.duplicates", () => {
 	it("works for an input of 28", () => {
 		const duplicates = Problem780.duplicates(28, true);
 		assert.equal(duplicates.length, 40);
+	});
+});
+
+describe("DivisorCache", () => {
+	it("computes the divisors of all the numbers from 1 to the upper bound, inclusive", () => {
+		const cache = new DivisorCache(5);
+		assert.deepEqual(cache.divisorsMap, new Map([
+			[1, [1]],
+			[2, [1, 2]],
+			[3, [1, 3]],
+			[4, [1, 2, 4]],
+			[5, [1, 5]],
+		]));
 	});
 });

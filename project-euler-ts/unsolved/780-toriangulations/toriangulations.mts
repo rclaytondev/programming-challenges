@@ -188,6 +188,30 @@ export class TrivialToriangulation extends Toriangulation {
 	}
 }
 
+export class DivisorCache {
+	divisorsMap: Map<number, number[]>;
+
+	constructor(upperBound: number) {
+		const divisorsMap = new Map<number, number[]>();
+		for(let i = 1; i <= upperBound; i ++) {
+			divisorsMap.set(i, [1]);
+		}
+		for(let i = 2; i <= upperBound; i ++) {
+			for(let j = i; j <= upperBound; j += i) {
+				divisorsMap.get(j)!.push(i);
+			}
+		}
+		this.divisorsMap = divisorsMap;
+	}
+
+	divisors(num: number) {
+		if(!this.divisorsMap.has(num)) {
+			throw new Error(`${num} was out of range of the DivisorCache.`);
+		}
+		return this.divisorsMap.get(num)!;
+	}
+}
+
 export class Problem780 {
 	static nontrivialToriangulations(maxTriangles: number, returnList: boolean): GeneratedIterable<DifferentYToriangulation> {
 		/*
@@ -292,7 +316,7 @@ export class Problem780 {
 		const duplicates = new CountArray<StandardToriangulation>(returnList);
 		if(y1 % 2 === 0 && y2 % 2 === 0) {
 			const yProduct = Math.abs(3 * (y1 / 2) * (y2 / 2));
-			for(const x1 of MathUtils.divisors(yProduct)) {
+			for(const x1 of Problem780.cache.divisors(yProduct)) {
 				const x2 = yProduct / x1;
 				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, new Rational(x2), y2, maxTriangles)) {
 					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, new Rational(x2), y2));
@@ -304,7 +328,7 @@ export class Problem780 {
 		}
 		else if(y1 % 2 === 0 && y2 % 2 !== 0) {
 			const yProduct = Math.abs(3 * y1 * y2);
-			for(const divisor1 of MathUtils.divisors(yProduct)) {
+			for(const divisor1 of Problem780.cache.divisors(yProduct)) {
 				if(divisor1 % 2 !== 0) { continue; }
 				const x1 = divisor1 / 2;
 				const otherDivisor = yProduct / divisor1;
@@ -327,7 +351,7 @@ export class Problem780 {
 			/* y1 and y2 are both odd */
 			const HALF = new Rational(1, 2);
 			const yProduct = Math.abs(3 * y1 * y2);
-			for(const divisor1 of MathUtils.divisors(yProduct)) {
+			for(const divisor1 of Problem780.cache.divisors(yProduct)) {
 				const x1Floor = (divisor1 - 1) / 2;
 				const divisor2 = yProduct / divisor1;
 				const x2Floor = (divisor2 - 1) / 2;
@@ -350,6 +374,8 @@ export class Problem780 {
 		}
 		return count;
 	}
+
+	static cache: DivisorCache;
 
 
 	static isStandard(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
@@ -396,6 +422,7 @@ export class Problem780 {
 	}
 
 	static toriangulations(triangles: number, returnList: boolean) {
+		Problem780.cache = new DivisorCache(Math.ceil(Math.sqrt(3) * triangles / 2));
 		const trivial = Problem780.trivialToriangulations(triangles);
 		const nontrivial = Problem780.nontrivialToriangulations(triangles, returnList);
 		return GeneratedIterable.concat<Toriangulation>(trivial, nontrivial);
