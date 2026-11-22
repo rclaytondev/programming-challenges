@@ -290,6 +290,7 @@ export class Problem780 {
 		return GeneratedIterable.fromIterable(duplicates);
 	}
 	static duplicates(maxTriangles: number, returnList: boolean) {
+		Problem780.cache = new DivisorCache(Math.ceil(Math.sqrt(3) * maxTriangles / 2));
 		const duplicates = new CountArray<DifferentYToriangulation>(returnList);
 		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
@@ -422,7 +423,6 @@ export class Problem780 {
 	}
 
 	static toriangulations(triangles: number, returnList: boolean) {
-		Problem780.cache = new DivisorCache(Math.ceil(Math.sqrt(3) * triangles / 2));
 		const trivial = Problem780.trivialToriangulations(triangles);
 		const nontrivial = Problem780.nontrivialToriangulations(triangles, returnList);
 		return GeneratedIterable.concat<Toriangulation>(trivial, nontrivial);
