@@ -1,2 +1,2 @@
-Input of 10^3:
-43 ms, 43 ms, 41 ms
+Input of 10^5:
+5.9 s, 5.5 s, 5.5 s

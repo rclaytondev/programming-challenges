@@ -3,6 +3,6 @@
 import { Problem780 } from "./toriangulations.mjs";
 
 console.time();
-console.log(Problem780.toriangulations(10 ** 3, false).length);
+console.log(Problem780.toriangulations(10 ** 5, false).length);
 console.timeEnd();
 debugger;
