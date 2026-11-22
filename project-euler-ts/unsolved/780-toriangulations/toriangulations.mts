@@ -210,7 +210,7 @@ export class Problem780 {
 							}
 						}
 					}
-				}, numMultiples);
+				}, numMultiples * 4);
 			}
 		}
 		const duplicates = Problem780.duplicates(maxTriangles, returnList);

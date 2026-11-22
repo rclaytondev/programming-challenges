@@ -14,6 +14,11 @@ describe("Problem780.numToriangulations", () => {
 		toriangulations.assertCorrectLength();
 		assert.equal(toriangulations.length, 8090);
 	});
+	
+	it("works when computing the number of toriangulations, not the list of all toriangulations", () => {
+		const toriangulations = Problem780.toriangulations(100, false);
+		assert.equal(toriangulations.length, 8090);
+	});
 });
 
 describe("DifferentYToriangulation.rotate60", () => {
