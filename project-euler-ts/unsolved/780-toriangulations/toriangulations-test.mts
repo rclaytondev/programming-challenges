@@ -1,6 +1,8 @@
 import { describe, it } from "mocha";
-import { DifferentYToriangulation, DivisorCache, Problem780 } from "./toriangulations.mjs";
+import { Problem780 } from "./toriangulations.mjs";
 import { assert } from "chai";
+import { DivisorCache } from "./DivisorCache.mjs";
+import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToriangulation.mjs";
 
 describe("Problem780.numToriangulations", () => {
 	it("can compute the number of toriangulations with at most 4 triangles", () => {

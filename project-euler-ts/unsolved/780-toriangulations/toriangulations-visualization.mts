@@ -2,7 +2,9 @@ import { CanvasIO } from "../../../utils-ts/modules/CanvasIO.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
-import { DifferentYToriangulation, Problem780, Toriangulation } from "./toriangulations.mjs";
+import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToriangulation.mjs";
+import { Toriangulation } from "./toriangulation-types/Toriangulation.mjs";
+import { Problem780 } from "./toriangulations.mjs";
 
 type Mode = "rotated" | "unrotated" | "overlay";
 
