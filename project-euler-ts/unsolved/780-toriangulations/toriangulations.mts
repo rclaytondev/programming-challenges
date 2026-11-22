@@ -1,5 +1,4 @@
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
-import { Factorization } from "../../../utils-ts/modules/math/Factorization.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
 import { PeriodicSet } from "../../project-specific-utilities/PeriodicSet.mjs";
@@ -292,10 +291,9 @@ export class Problem780 {
 	static duplicatesByRow(y1: number, y2: number, maxTriangles: number, returnList: boolean): CountArray<StandardToriangulation> {
 		const duplicates = new CountArray<StandardToriangulation>(returnList);
 		if(y1 % 2 === 0 && y2 % 2 === 0) {
-			const yProduct = Factorization.fromPrime(3).multiply(Factorization.fromNumber(Math.abs(y1) / 2)).multiply(Factorization.fromNumber(Math.abs(y2) / 2));
-			for(const x1Fact of yProduct.divisors()) {
-				const x1 = x1Fact.toNumber();
-				const x2 = Math.abs(3 * (y1 / 2) * (y2 / 2)) / x1;
+			const yProduct = Math.abs(3 * (y1 / 2) * (y2 / 2));
+			for(const x1 of MathUtils.divisors(yProduct)) {
+				const x2 = yProduct / x1;
 				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, new Rational(x2), y2, maxTriangles)) {
 					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, new Rational(x2), y2));
 				}
@@ -305,12 +303,11 @@ export class Problem780 {
 			}
 		}
 		else if(y1 % 2 === 0 && y2 % 2 !== 0) {
-			const yProduct = Factorization.fromPrime(3).multiply(Factorization.fromNumber(Math.abs(y1))).multiply(Factorization.fromNumber(Math.abs(y2)));
-			for(const divisor1Fact of yProduct.divisors()) {
-				if(!divisor1Fact.exponents.has(2)) { continue; }
-				const divisor1 = divisor1Fact.toNumber();
+			const yProduct = Math.abs(3 * y1 * y2);
+			for(const divisor1 of MathUtils.divisors(yProduct)) {
+				if(divisor1 % 2 !== 0) { continue; }
 				const x1 = divisor1 / 2;
-				const otherDivisor = Math.abs(3 * y1 * y2) / divisor1;
+				const otherDivisor = yProduct / divisor1;
 				if(otherDivisor % 2 === 0) { continue; }
 				const x2 = new Rational((otherDivisor - 1) / 2).add(new Rational(1, 2));
 				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, x2, y2, maxTriangles)) {
