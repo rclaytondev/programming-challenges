@@ -154,13 +154,6 @@ export class Problem780 {
 		}
 		return duplicates;
 	}
-	static divisorCountSum(num: number) {
-		let count = 0;
-		for(let i = 1; i <= num; i ++) {
-			count += Math.floor(num / i);
-		}
-		return count;
-	}
 
 	static cache: DivisorCache;
 
