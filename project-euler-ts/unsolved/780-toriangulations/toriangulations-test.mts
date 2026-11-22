@@ -6,20 +6,13 @@ import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToria
 
 describe("Problem780.numToriangulations", () => {
 	it("can compute the number of toriangulations with at most 4 triangles", () => {
-		const toriangulations = Problem780.toriangulations(4, true);
-		toriangulations.assertCorrectLength();
-		assert.equal(toriangulations.length, 6);
+		const toriangulations = Problem780.toriangulations(4);
+		assert.equal(toriangulations, 6);
 	});
 	
 	it("can compute the number of toriangulations with at most 100 triangles", () => {
-		const toriangulations = Problem780.toriangulations(100, true);
-		toriangulations.assertCorrectLength();
-		assert.equal(toriangulations.length, 8090);
-	});
-	
-	it("works when computing the number of toriangulations, not the list of all toriangulations", () => {
-		const toriangulations = Problem780.toriangulations(100, false);
-		assert.equal(toriangulations.length, 8090);
+		const toriangulations = Problem780.toriangulations(100);
+		assert.equal(toriangulations, 8090);
 	});
 });
 
@@ -42,28 +35,28 @@ describe("Problem780.isToriangulationValid", () => {
 
 describe("Problem780.duplicates", () => {
 	it("works for an input of 4", () => {
-		const duplicates = Problem780.duplicates(4, true);
-		assert.equal(duplicates.length, 2);
+		const duplicates = Problem780.duplicates(4);
+		assert.equal(duplicates, 2);
 	});
 	it("works for an input of 8", () => {
-		const duplicates = Problem780.duplicates(8, true);
-		assert.equal(duplicates.length, 6);
+		const duplicates = Problem780.duplicates(8);
+		assert.equal(duplicates, 6);
 	});
 	it("works for an input of 10", () => {
-		const duplicates = Problem780.duplicates(10, true);
-		assert.equal(duplicates.length, 6);
+		const duplicates = Problem780.duplicates(10);
+		assert.equal(duplicates, 6);
 	});
 	it("works for an input of 12", () => {
-		const duplicates = Problem780.duplicates(12, true);
-		assert.equal(duplicates.length, 10);
+		const duplicates = Problem780.duplicates(12);
+		assert.equal(duplicates, 10);
 	});
 	it("works for an input of 26", () => {
-		const duplicates = Problem780.duplicates(26, true);
-		assert.equal(duplicates.length, 28);
+		const duplicates = Problem780.duplicates(26);
+		assert.equal(duplicates, 28);
 	});
 	it("works for an input of 28", () => {
-		const duplicates = Problem780.duplicates(28, true);
-		assert.equal(duplicates.length, 40);
+		const duplicates = Problem780.duplicates(28);
+		assert.equal(duplicates, 40);
 	});
 });
 

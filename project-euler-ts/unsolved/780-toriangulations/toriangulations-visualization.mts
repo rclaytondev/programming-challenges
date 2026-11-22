@@ -4,7 +4,6 @@ import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { SqrtPlusRational } from "../../project-specific-utilities/SqrtPlusRational.mjs";
 import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToriangulation.mjs";
 import { Toriangulation } from "./toriangulation-types/Toriangulation.mjs";
-import { Problem780 } from "./toriangulations.mjs";
 
 type Mode = "rotated" | "unrotated" | "overlay";
 
@@ -130,16 +129,8 @@ export class Problem780Visualizer {
 		document.body.appendChild(Problem780Visualizer.visualize(toriangulation, mode).canvas);
 	}
 
-	static visualizeAll(triangles: number, flat: boolean) {
-		const toriangulations = Problem780.toriangulations(triangles, true);
-		toriangulations.assertCorrectLength();
+	static visualizeAll(toriangulations: Toriangulation[], triangles: number, flat: boolean) {
 		const label = `Tilings with at most ${triangles} triangles`; 
-		const group = Problem780Visualizer.groupBySize([...toriangulations], label);
-		document.body.appendChild((flat ? group.flat() : group).render());
-	}
-	static visualizeDuplicates(triangles: number, flat: boolean) {
-		const toriangulations = Problem780.duplicates(triangles, true);
-		const label = `Standard tilings with at most ${triangles} triangles, with the first symmetry not in the bottom-right 60-degree sector`;
 		const group = Problem780Visualizer.groupBySize([...toriangulations], label);
 		document.body.appendChild((flat ? group.flat() : group).render());
 	}
@@ -267,5 +258,3 @@ export class ToriangulationGroup {
 		}
 	}
 }
-
-Problem780Visualizer.visualizeDuplicates(30, true);
