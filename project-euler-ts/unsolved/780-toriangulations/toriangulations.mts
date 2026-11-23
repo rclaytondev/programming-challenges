@@ -6,17 +6,14 @@ import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.
 import { CountArray } from "./CountArray.mjs";
 import { DivisorCache } from "./DivisorCache.mjs";
 import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToriangulation.mjs";
-import { StandardToriangulation } from "./toriangulation-types/StandardToriangulation.mjs";
-import { Toriangulation } from "./toriangulation-types/Toriangulation.mjs";
-import { TrivialToriangulation } from "./toriangulation-types/TrivialToriangulation.mjs";
 
 export class Problem780 {
-	static nontrivialToriangulations(maxTriangles: number, returnList: boolean): GeneratedIterable<DifferentYToriangulation> {
+	static nontrivialToriangulations(maxTriangles: number): number {
 		/*
 		Returns the number of toriangulations coming from orthogonal pairs of translational symmetries that have different y-values.
 		*/
 		maxTriangles = 2 * Math.floor(maxTriangles / 2);
-		const toriangulations = new CountArray<DifferentYToriangulation>(returnList);
+		let toriangulations = 0;
 		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
 				const triangleStep = Problem780.triangleStep(y1, -y2);
@@ -24,19 +21,11 @@ export class Problem780 {
 				const firstMultiple = triangleStep * Math.ceil(first / triangleStep);
 				const lastMultiple = PeriodicSet.lastLeq(maxTriangles, 0, triangleStep);
 				const numMultiples = (lastMultiple - firstMultiple) / triangleStep + 1;
-				toriangulations.pushAll(function*() {
-					for(let triangles = lastMultiple; triangles >= firstMultiple; triangles -= triangleStep) {
-						for(const triangleSign of [1, -1]) {
-							for(const xSign of [1, -1] as const) {
-								yield new DifferentYToriangulation(y1, -y2, triangles * triangleSign, xSign);
-							}
-						}
-					}
-				}, numMultiples * 4);
+				toriangulations += numMultiples * 4;
 			}
 		}
-		const duplicates = Problem780.duplicates(maxTriangles, returnList);
-		return GeneratedIterable.fromIterable(toriangulations, toriangulations.length).removeByHash(duplicates);
+		const duplicates = Problem780.duplicates(maxTriangles);
+		return toriangulations - duplicates;
 	}
 	static triangleStep(y1: number, y2: number) {
 		const [s1, s2] = MathUtils.bezoutCoefficients(y1, y2);
@@ -76,16 +65,16 @@ export class Problem780 {
 		}
 		return GeneratedIterable.fromIterable(duplicates);
 	}
-	static duplicates(maxTriangles: number, returnList: boolean) {
+	static duplicates(maxTriangles: number) {
 		Problem780.cache = new DivisorCache(Math.ceil(Math.sqrt(3) * maxTriangles / 2));
-		const duplicates = new CountArray<DifferentYToriangulation>(returnList);
+		let duplicates = 0;
 		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
-				const duplicatesInRow = Problem780.duplicatesByRow(y1, -y2, maxTriangles, returnList);
-				duplicates.pushAll(() => duplicatesInRow, duplicatesInRow.length);
+				const duplicatesInRow = Problem780.duplicatesByRow(y1, -y2, maxTriangles);
+				duplicates += duplicatesInRow;
 			}
 		}
-		return GeneratedIterable.fromIterable(duplicates, duplicates.length);
+		return duplicates;
 	}
 	static isTrianglesSmall(x1: Rational, y1: number, x2: Rational, y2: number, maxTriangles: number) {
 		const widthSq = x1.squared().add(new Rational(3 * y1 ** 2, 4));
@@ -130,13 +119,11 @@ export class Problem780 {
 			return Math.max(0, last - first + 1);
 		}
 	}
-	static duplicatesByRow(y1: number, y2: number, maxTriangles: number, returnList: boolean): GeneratedIterable<StandardToriangulation> | CountArray<StandardToriangulation> {
+	static duplicatesByRow(y1: number, y2: number, maxTriangles: number): number {
 		if(y1 % 2 !== 0 && y2 % 2 === 0) {
-			return Problem780.duplicatesByRow(y2, y1, maxTriangles, returnList).map((tiling: StandardToriangulation) => 
-				new StandardToriangulation(tiling.x2, tiling.y2, tiling.x1, tiling.y1),
-			);
+			return Problem780.duplicatesByRow(y2, y1, maxTriangles);
 		}
-		const duplicates = new CountArray<StandardToriangulation>(returnList);
+		let duplicates = 0;
 		const k1 = y1 / 2;
 		const k2 = y2 / 2;
 		const maxAreaSq = maxTriangles ** 2 * 3 / 16;
@@ -149,17 +136,7 @@ export class Problem780 {
 			const sectorMax = y1 / 2;
 			const numPositive = Problem780.divisorsInRange(min, Math.min(max, sectorMax - 1), yProduct);
 			const numNegative = Problem780.divisorsInRange(min, max, yProduct);
-			return new GeneratedIterable(function*() {
-				for(const x1 of Problem780.cache.divisors(yProduct)) {
-					if(x1 < min) { continue; }
-					if(x1 > max) { break; }
-					const x2 = yProduct / x1;
-					if(x1 < sectorMax) {
-						yield new StandardToriangulation(new Rational(x1), y1, new Rational(x2), y2);
-					}
-					yield new StandardToriangulation(new Rational(-x1), y1, new Rational(-x2), y2);
-				}
-			}, numPositive + numNegative);
+			return numPositive + numNegative;
 		}
 		else if(y1 % 2 === 0 && y2 % 2 !== 0) {
 			const yProduct = Math.abs(3 * y1 * y2);
@@ -171,9 +148,9 @@ export class Problem780 {
 				if(x1 < min) { break; }
 				const x2 = new Rational((oddDivisor - 1) / 2).add(new Rational(1, 2));
 				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, x2, y2)) {
-					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, x2, y2));
+					duplicates ++;
 				}
-				duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, x2.opposite(), y2));
+				duplicates ++;
 			}
 		}
 		else {
@@ -188,9 +165,9 @@ export class Problem780 {
 				const x2Floor = (divisor2 - 1) / 2;
 				const x2 = new Rational(2 * x2Floor + 1, 2);
 				if(Problem780.isDuplicateSymmetryPair(x1, y1, x2, y2)) {
-					duplicates.pushLazy(() => new StandardToriangulation(x1, y1, x2, y2));
+					duplicates ++;
 				}
-				duplicates.pushLazy(() => new StandardToriangulation(x1.opposite(), y1, x2.opposite(), y2));
+				duplicates ++;
 			}
 		}
 		return duplicates;
@@ -205,24 +182,13 @@ export class Problem780 {
 		}
 		return sum;
 	}
-	static trivialToriangulations(maxTriangles: number): GeneratedIterable<TrivialToriangulation> {
-		const count = 2 * Problem780.oddDivisorSum(maxTriangles / 2);
-		return new GeneratedIterable(function*() {
-			for(let triangles = 2; triangles <= maxTriangles; triangles += 2) {
-				for(const a of MathUtils.divisors(triangles / 2)) {
-					const b = (triangles / 2) / a;
-					if(b % 2 === 1) {
-						yield new TrivialToriangulation(a, (triangles / 2) / a, false);
-						yield new TrivialToriangulation(a, (triangles / 2) / a, true);
-					}
-				}
-			}
-		}, count);
+	static trivialToriangulations(maxTriangles: number) {
+		return 2 * Problem780.oddDivisorSum(maxTriangles / 2);
 	}
 
-	static toriangulations(triangles: number, returnList: boolean) {
+	static toriangulations(triangles: number) {
 		const trivial = Problem780.trivialToriangulations(triangles);
-		const nontrivial = Problem780.nontrivialToriangulations(triangles, returnList);
-		return GeneratedIterable.concat<Toriangulation>(trivial, nontrivial);
+		const nontrivial = Problem780.nontrivialToriangulations(triangles);
+		return trivial + nontrivial;
 	}
 }
