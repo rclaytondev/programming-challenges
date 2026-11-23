@@ -187,9 +187,6 @@ export class Problem780 {
 				const divisor2 = yProduct / divisor1;
 				const x2Floor = (divisor2 - 1) / 2;
 				const x2 = new Rational(2 * x2Floor + 1, 2);
-				if(!Problem780.isTrianglesSmall(x1, y1, x2, y2, maxTriangles)) {
-					continue;
-				}
 				if(Problem780.isDuplicateSymmetryPair(x1, y1, x2, y2)) {
 					duplicates.pushLazy(() => new StandardToriangulation(x1, y1, x2, y2));
 				}
