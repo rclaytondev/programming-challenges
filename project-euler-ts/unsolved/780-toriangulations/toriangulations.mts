@@ -158,14 +158,13 @@ export class Problem780 {
 		}
 		else if(y1 % 2 === 0 && y2 % 2 !== 0) {
 			const yProduct = Math.abs(3 * y1 * y2);
-			for(const divisor1 of Problem780.cache.divisors(yProduct)) {
-				if(divisor1 % 2 !== 0) { continue; }
-				const x1 = divisor1 / 2;
-				if(x1 < min) { continue; }
-				if(x1 > max) { break; }
-				const otherDivisor = yProduct / divisor1;
-				if(otherDivisor % 2 === 0) { continue; }
-				const x2 = new Rational((otherDivisor - 1) / 2).add(new Rational(1, 2));
+			let oddProduct = yProduct;
+			while(oddProduct % 2 === 0) { oddProduct /= 2; }
+			for(const oddDivisor of Problem780.cache.divisors(oddProduct)) {
+				const x1 = (yProduct / oddDivisor) / 2;
+				if(x1 > max) { continue; }
+				if(x1 < min) { break; }
+				const x2 = new Rational((oddDivisor - 1) / 2).add(new Rational(1, 2));
 				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, x2, y2)) {
 					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, x2, y2));
 				}
