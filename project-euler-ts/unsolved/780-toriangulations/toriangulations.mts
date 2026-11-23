@@ -198,23 +198,26 @@ export class Problem780 {
 
 	static cache: DivisorCache;
 
-	static trivialToriangulations(maxTriangles: number): GeneratedIterable<TrivialToriangulation> {
-		const iterables = [];
-		for(let triangles = 2; triangles <= maxTriangles; triangles += 2) {
-			iterables.push(new GeneratedIterable(
-				function*() {
-					for(const a of MathUtils.divisors(triangles / 2)) {
-						const b = (triangles / 2) / a;
-						if(b % 2 === 1) {
-							yield new TrivialToriangulation(a, (triangles / 2) / a, false);
-							yield new TrivialToriangulation(a, (triangles / 2) / a, true);
-						}
-					}
-				},
-				2 * MathUtils.divisors(triangles / 2).filter(a => a % 2 === 1).length,
-			));
+	static oddDivisorSum(upperBound: number) {
+		let sum = 0;
+		for(let i = 1; i <= upperBound; i += 2) {
+			sum += Math.floor(upperBound / i);
 		}
-		return GeneratedIterable.concat(...iterables);
+		return sum;
+	}
+	static trivialToriangulations(maxTriangles: number): GeneratedIterable<TrivialToriangulation> {
+		const count = 2 * Problem780.oddDivisorSum(maxTriangles / 2);
+		return new GeneratedIterable(function*() {
+			for(let triangles = 2; triangles <= maxTriangles; triangles += 2) {
+				for(const a of MathUtils.divisors(triangles / 2)) {
+					const b = (triangles / 2) / a;
+					if(b % 2 === 1) {
+						yield new TrivialToriangulation(a, (triangles / 2) / a, false);
+						yield new TrivialToriangulation(a, (triangles / 2) / a, true);
+					}
+				}
+			}
+		}, count);
 	}
 
 	static toriangulations(triangles: number, returnList: boolean) {
