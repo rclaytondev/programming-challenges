@@ -131,6 +131,11 @@ export class Problem780 {
 		}
 	}
 	static duplicatesByRow(y1: number, y2: number, maxTriangles: number, returnList: boolean): GeneratedIterable<StandardToriangulation> | CountArray<StandardToriangulation> {
+		if(y1 % 2 !== 0 && y2 % 2 === 0) {
+			return Problem780.duplicatesByRow(y2, y1, maxTriangles, returnList).map((tiling: StandardToriangulation) => 
+				new StandardToriangulation(tiling.x2, tiling.y2, tiling.x1, tiling.y1),
+			);
+		}
 		const duplicates = new CountArray<StandardToriangulation>(returnList);
 		const k1 = y1 / 2;
 		const k2 = y2 / 2;
@@ -171,23 +176,17 @@ export class Problem780 {
 				duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, x2.opposite(), y2));
 			}
 		}
-		else if(y1 % 2 !== 0 && y2 % 2 === 0) {
-			return Problem780.duplicatesByRow(y2, y1, maxTriangles, returnList).map((tiling: StandardToriangulation) => 
-				new StandardToriangulation(tiling.x2, tiling.y2, tiling.x1, tiling.y1),
-			);
-		}
 		else {
 			/* y1 and y2 are both odd */
-			const HALF = new Rational(1, 2);
 			const yProduct = Math.abs(3 * y1 * y2);
 			for(const divisor1 of Problem780.cache.divisors(yProduct)) {
 				const x1Floor = (divisor1 - 1) / 2;
-				const x1 = new Rational(x1Floor).add(HALF);
+				const x1 = new Rational(2 * x1Floor + 1, 2);
 				if(x1.toNumber() < min) { continue; }
 				if(x1.toNumber() > max) { break; }
 				const divisor2 = yProduct / divisor1;
 				const x2Floor = (divisor2 - 1) / 2;
-				const x2 = new Rational(x2Floor).add(HALF);
+				const x2 = new Rational(2 * x2Floor + 1, 2);
 				if(!Problem780.isTrianglesSmall(x1, y1, x2, y2, maxTriangles)) {
 					continue;
 				}
