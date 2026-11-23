@@ -1,5 +1,6 @@
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
+import { Utils } from "../../../utils-ts/modules/Utils.mjs";
 import { PeriodicSet } from "../../project-specific-utilities/PeriodicSet.mjs";
 import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.mjs";
 import { CountArray } from "./CountArray.mjs";
@@ -99,7 +100,37 @@ export class Problem780 {
 		}
 		return x1.isLessThan(new Rational(y1, 2));
 	}
-	static duplicatesByRow(y1: number, y2: number, maxTriangles: number, returnList: boolean): CountArray<StandardToriangulation> {
+	static sum = 0;
+	static count = 0;
+	static divisorsInRange(min: number, max: number, num: number) {
+		min = Math.max(Math.ceil(min), 1);
+		max = Math.min(Math.floor(max), num);
+		const divisors = Problem780.cache.divisors(num);
+		if(max - min < 8) {
+			let count = 0;
+			Problem780.count ++;
+			for(let i = min; i <= max; i ++) {
+				Problem780.sum ++;
+				if(num % i === 0) { count ++; }
+			}
+			return count;
+		}
+		else if(divisors.length < 60) {
+			let count = 0;
+			for(const divisor of Problem780.cache.divisors(num)) {
+				if(divisor < min) { continue; }
+				if(divisor > max) { break; }
+				count ++;
+			}
+			return count;
+		}
+		else {
+			const first = Utils.binarySearch(0, divisors.length - 1, i => divisors[i] - min, "first", "after");
+			const last = Utils.binarySearch(0, divisors.length - 1, i => divisors[i] - max, "first", "before");
+			return Math.max(0, last - first + 1);
+		}
+	}
+	static duplicatesByRow(y1: number, y2: number, maxTriangles: number, returnList: boolean): GeneratedIterable<StandardToriangulation> | CountArray<StandardToriangulation> {
 		const duplicates = new CountArray<StandardToriangulation>(returnList);
 		const k1 = y1 / 2;
 		const k2 = y2 / 2;
@@ -111,15 +142,19 @@ export class Problem780 {
 		if(y1 % 2 === 0 && y2 % 2 === 0) {
 			const yProduct = Math.abs(3 * (y1 / 2) * (y2 / 2));
 			const sectorMax = y1 / 2;
-			for(const x1 of Problem780.cache.divisors(yProduct)) {
-				if(x1 < min) { continue; }
-				if(x1 > max) { break; }
-				const x2 = yProduct / x1;
-				if(x1 < sectorMax) {
-					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, new Rational(x2), y2));
+			const numPositive = Problem780.divisorsInRange(min, Math.min(max, sectorMax - 1), yProduct);
+			const numNegative = Problem780.divisorsInRange(min, max, yProduct);
+			return new GeneratedIterable(function*() {
+				for(const x1 of Problem780.cache.divisors(yProduct)) {
+					if(x1 < min) { continue; }
+					if(x1 > max) { break; }
+					const x2 = yProduct / x1;
+					if(x1 < sectorMax) {
+						yield new StandardToriangulation(new Rational(x1), y1, new Rational(x2), y2);
+					}
+					yield new StandardToriangulation(new Rational(-x1), y1, new Rational(-x2), y2);
 				}
-				duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, new Rational(-x2), y2));
-			}
+			}, numPositive + numNegative);
 		}
 		else if(y1 % 2 === 0 && y2 % 2 !== 0) {
 			const yProduct = Math.abs(3 * y1 * y2);
