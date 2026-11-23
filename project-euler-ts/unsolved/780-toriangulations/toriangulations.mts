@@ -103,13 +103,19 @@ export class Problem780 {
 		const duplicates = new CountArray<StandardToriangulation>(returnList);
 		if(y1 % 2 === 0 && y2 % 2 === 0) {
 			const yProduct = Math.abs(3 * (y1 / 2) * (y2 / 2));
+			const k1 = y1 / 2;
+			const k2 = y2 / 2;
+			const maxAreaSq = maxTriangles ** 2 * 3 / 16;
+			const bound = maxAreaSq / 3 - 6 * (k1*k2) ** 2;
+			const discriminant = bound ** 2 - 36 * (k1 * k2) ** 4;
+			const min = Math.ceil(Math.sqrt((bound - Math.sqrt(discriminant)) / (2 * k2 ** 2)));
+			const max = Math.floor(Math.sqrt((bound + Math.sqrt(discriminant)) / (2 * k2 ** 2)));
+			const sectorMax = y1 / 2;
 			for(const x1 of Problem780.cache.divisors(yProduct)) {
+				if(x1 < min) { continue; }
+				if(x1 > max) { break; }
 				const x2 = yProduct / x1;
-				if(!Problem780.isTrianglesSmall(new Rational(x1), y1, new Rational(x2), y2, maxTriangles)) {
-					continue;
-				}
-
-				if(Problem780.isDuplicateSymmetryPair(new Rational(x1), y1, new Rational(x2), y2)) {
+				if(x1 < sectorMax) {
 					duplicates.pushLazy(() => new StandardToriangulation(new Rational(x1), y1, new Rational(x2), y2));
 				}
 				duplicates.pushLazy(() => new StandardToriangulation(new Rational(-x1), y1, new Rational(-x2), y2));
