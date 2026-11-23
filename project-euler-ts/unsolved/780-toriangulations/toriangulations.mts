@@ -39,8 +39,8 @@ export class Problem780 {
 		return GeneratedIterable.fromIterable(toriangulations, toriangulations.length).removeByHash(duplicates);
 	}
 	static triangleStep(y1: number, y2: number) {
-		const [s1, _] = MathUtils.bezoutCoefficients(y1, y2);
-		const gcd = MathUtils.gcd(y1, y2);
+		const [s1, s2] = MathUtils.bezoutCoefficients(y1, y2);
+		const gcd = s1 * y1 + s2 * y2;
 		const k1 = y1 / gcd;
 		const k2 = y2 / gcd;
 		const generator1 = y2 / MathUtils.gcd(y2, 1 - s1 * k1);
