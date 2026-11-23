@@ -63,12 +63,13 @@ describe("Problem780.duplicates", () => {
 describe("DivisorCache", () => {
 	it("computes the divisors of all the numbers from 1 to the upper bound, inclusive", () => {
 		const cache = new DivisorCache(5);
-		assert.deepEqual(cache.divisorsMap, new Map([
-			[1, [1]],
-			[2, [1, 2]],
-			[3, [1, 3]],
-			[4, [1, 2, 4]],
-			[5, [1, 5]],
-		]));
+		assert.deepEqual(cache.divisorsList, [
+			[],
+			[1],
+			[1, 2],
+			[1, 3],
+			[1, 2, 4],
+			[1, 5],
+		]);
 	});
 });

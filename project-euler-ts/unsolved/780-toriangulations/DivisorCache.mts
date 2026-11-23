@@ -1,23 +1,23 @@
 export class DivisorCache {
-	divisorsMap: Map<number, number[]>;
+	divisorsList: number[][];
 
 	constructor(upperBound: number) {
-		const divisorsMap = new Map<number, number[]>();
+		const divisorsList: number[][] = [[]];
 		for(let i = 1; i <= upperBound; i ++) {
-			divisorsMap.set(i, [1]);
+			divisorsList.push([1]);
 		}
 		for(let i = 2; i <= upperBound; i ++) {
 			for(let j = i; j <= upperBound; j += i) {
-				divisorsMap.get(j)!.push(i);
+				divisorsList[j].push(i);
 			}
 		}
-		this.divisorsMap = divisorsMap;
+		this.divisorsList = divisorsList;
 	}
 
 	divisors(num: number) {
-		if(!this.divisorsMap.has(num)) {
+		if(!(0 < num && num < this.divisorsList.length)) {
 			throw new Error(`${num} was out of range of the DivisorCache.`);
 		}
-		return this.divisorsMap.get(num)!;
+		return this.divisorsList[num];
 	}
 }
