@@ -8,7 +8,7 @@ import { DivisorCache } from "./DivisorCache.mjs";
 import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToriangulation.mjs";
 
 export class Problem780 {
-	static nontrivialToriangulations(maxTriangles: number): number {
+	static nontrivialToriangulations(maxTriangles: number, modulo: number): number {
 		/*
 		Returns the number of toriangulations coming from orthogonal pairs of translational symmetries that have different y-values.
 		*/
@@ -22,10 +22,11 @@ export class Problem780 {
 				const lastMultiple = PeriodicSet.lastLeq(maxTriangles, 0, triangleStep);
 				const numMultiples = (lastMultiple - firstMultiple) / triangleStep + 1;
 				toriangulations += numMultiples * 4;
+				toriangulations %= modulo;
 			}
 		}
-		const duplicates = Problem780.duplicates(maxTriangles);
-		return toriangulations - duplicates;
+		const duplicates = Problem780.duplicates(maxTriangles, modulo);
+		return MathUtils.generalizedModulo(toriangulations - duplicates, modulo);
 	}
 	static triangleStep(y1: number, y2: number) {
 		const [s1, s2] = MathUtils.bezoutCoefficients(y1, y2);
@@ -65,13 +66,14 @@ export class Problem780 {
 		}
 		return GeneratedIterable.fromIterable(duplicates);
 	}
-	static duplicates(maxTriangles: number) {
+	static duplicates(maxTriangles: number, modulo: number) {
 		Problem780.cache = new DivisorCache(Math.ceil(Math.sqrt(3) * maxTriangles / 2));
 		let duplicates = 0;
 		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
-				const duplicatesInRow = Problem780.duplicatesByRow(y1, -y2, maxTriangles);
+				const duplicatesInRow = Problem780.duplicatesByRow(y1, -y2, maxTriangles, modulo);
 				duplicates += duplicatesInRow;
+				duplicates %= modulo;
 			}
 		}
 		return duplicates;
@@ -119,9 +121,9 @@ export class Problem780 {
 			return Math.max(0, last - first + 1);
 		}
 	}
-	static duplicatesByRow(y1: number, y2: number, maxTriangles: number): number {
+	static duplicatesByRow(y1: number, y2: number, maxTriangles: number, modulo: number): number {
 		if(y1 % 2 !== 0 && y2 % 2 === 0) {
-			return Problem780.duplicatesByRow(y2, y1, maxTriangles);
+			return Problem780.duplicatesByRow(y2, y1, maxTriangles, modulo);
 		}
 		let duplicates = 0;
 		const k1 = y1 / 2;
@@ -136,7 +138,7 @@ export class Problem780 {
 			const sectorMax = y1 / 2;
 			const numPositive = Problem780.divisorsInRange(min, Math.min(max, sectorMax - 1), yProduct);
 			const numNegative = Problem780.divisorsInRange(min, max, yProduct);
-			return numPositive + numNegative;
+			return (numPositive + numNegative) % modulo;
 		}
 		else if(y1 % 2 === 0 && y2 % 2 !== 0) {
 			const yProduct = Math.abs(3 * y1 * y2);
@@ -170,25 +172,26 @@ export class Problem780 {
 				duplicates ++;
 			}
 		}
-		return duplicates;
+		return duplicates % modulo;
 	}
 
 	static cache: DivisorCache;
 
-	static oddDivisorSum(upperBound: number) {
+	static oddDivisorSum(upperBound: number, modulo: number) {
 		let sum = 0;
 		for(let i = 1; i <= upperBound; i += 2) {
 			sum += Math.floor(upperBound / i);
+			sum %= modulo;
 		}
 		return sum;
 	}
-	static trivialToriangulations(maxTriangles: number) {
-		return 2 * Problem780.oddDivisorSum(maxTriangles / 2);
+	static trivialToriangulations(maxTriangles: number, modulo: number) {
+		return 2 * Problem780.oddDivisorSum(maxTriangles / 2, modulo) % modulo;
 	}
 
-	static toriangulations(triangles: number) {
-		const trivial = Problem780.trivialToriangulations(triangles);
-		const nontrivial = Problem780.nontrivialToriangulations(triangles);
-		return trivial + nontrivial;
+	static toriangulations(triangles: number, modulo: number) {
+		const trivial = Problem780.trivialToriangulations(triangles, modulo);
+		const nontrivial = Problem780.nontrivialToriangulations(triangles, modulo);
+		return (trivial + nontrivial) % modulo;
 	}
 }

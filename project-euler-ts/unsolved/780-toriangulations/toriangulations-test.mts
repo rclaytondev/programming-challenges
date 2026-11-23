@@ -6,12 +6,12 @@ import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToria
 
 describe("Problem780.numToriangulations", () => {
 	it("can compute the number of toriangulations with at most 4 triangles", () => {
-		const toriangulations = Problem780.toriangulations(4);
+		const toriangulations = Problem780.toriangulations(4, 1_000_000_007);
 		assert.equal(toriangulations, 6);
 	});
 	
 	it("can compute the number of toriangulations with at most 100 triangles", () => {
-		const toriangulations = Problem780.toriangulations(100);
+		const toriangulations = Problem780.toriangulations(100, 1_000_000_007);
 		assert.equal(toriangulations, 8090);
 	});
 });
@@ -35,27 +35,27 @@ describe("Problem780.isToriangulationValid", () => {
 
 describe("Problem780.duplicates", () => {
 	it("works for an input of 4", () => {
-		const duplicates = Problem780.duplicates(4);
+		const duplicates = Problem780.duplicates(4, 1_000_000_007);
 		assert.equal(duplicates, 2);
 	});
 	it("works for an input of 8", () => {
-		const duplicates = Problem780.duplicates(8);
+		const duplicates = Problem780.duplicates(8, 1_000_000_007);
 		assert.equal(duplicates, 6);
 	});
 	it("works for an input of 10", () => {
-		const duplicates = Problem780.duplicates(10);
+		const duplicates = Problem780.duplicates(10, 1_000_000_007);
 		assert.equal(duplicates, 6);
 	});
 	it("works for an input of 12", () => {
-		const duplicates = Problem780.duplicates(12);
+		const duplicates = Problem780.duplicates(12, 1_000_000_007);
 		assert.equal(duplicates, 10);
 	});
 	it("works for an input of 26", () => {
-		const duplicates = Problem780.duplicates(26);
+		const duplicates = Problem780.duplicates(26, 1_000_000_007);
 		assert.equal(duplicates, 28);
 	});
 	it("works for an input of 28", () => {
-		const duplicates = Problem780.duplicates(28);
+		const duplicates = Problem780.duplicates(28, 1_000_000_007);
 		assert.equal(duplicates, 40);
 	});
 });
