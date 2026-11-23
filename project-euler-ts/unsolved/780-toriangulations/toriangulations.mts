@@ -106,8 +106,8 @@ export class Problem780 {
 		const maxAreaSq = maxTriangles ** 2 * 3 / 16;
 		const bound = maxAreaSq / 3 - 6 * (k1*k2) ** 2;
 		const discriminant = bound ** 2 - 36 * (k1 * k2) ** 4;
-		const min = Math.ceil(Math.sqrt((bound - Math.sqrt(discriminant)) / (2 * k2 ** 2)));
-		const max = Math.floor(Math.sqrt((bound + Math.sqrt(discriminant)) / (2 * k2 ** 2)));
+		const min = Math.sqrt((bound - Math.sqrt(discriminant)) / (2 * k2 ** 2));
+		const max = Math.sqrt((bound + Math.sqrt(discriminant)) / (2 * k2 ** 2));
 		if(y1 % 2 === 0 && y2 % 2 === 0) {
 			const yProduct = Math.abs(3 * (y1 / 2) * (y2 / 2));
 			const sectorMax = y1 / 2;
@@ -148,9 +148,11 @@ export class Problem780 {
 			const yProduct = Math.abs(3 * y1 * y2);
 			for(const divisor1 of Problem780.cache.divisors(yProduct)) {
 				const x1Floor = (divisor1 - 1) / 2;
+				const x1 = new Rational(x1Floor).add(HALF);
+				if(x1.toNumber() < min) { continue; }
+				if(x1.toNumber() > max) { break; }
 				const divisor2 = yProduct / divisor1;
 				const x2Floor = (divisor2 - 1) / 2;
-				const x1 = new Rational(x1Floor).add(HALF);
 				const x2 = new Rational(x2Floor).add(HALF);
 				if(!Problem780.isTrianglesSmall(x1, y1, x2, y2, maxTriangles)) {
 					continue;
