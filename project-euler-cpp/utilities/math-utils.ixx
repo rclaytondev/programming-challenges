@@ -103,6 +103,36 @@ namespace MathUtils {
 		}
 		return divisors;
 	}
+
+	template<typename N>
+	std::pair<N, N> bezoutHelper(N num1, N num2) {
+		if (num1 < num2) {
+			N remainder = num2 % num1;
+			if (remainder == 0) {
+				return std::make_pair(1, 0);
+			}
+			auto [coef1, coef2] = MathUtils::bezoutHelper(num1, remainder);
+			return std::make_pair(coef1 - (num2 / num1) * coef2, coef2);
+		}
+		else {
+			N remainder = num1 % num2;
+			if (remainder == 0) {
+				return std::make_pair(0, 1);
+			}
+			auto [coef1, coef2] = MathUtils::bezoutHelper(remainder, num2);
+			return std::make_pair(coef1, coef2 - (num1 / num2) * coef1);
+		}
+	}
+	export template<typename N>
+	std::pair<N, N> bezout(N num1, N num2) {
+		if (num1 == 0 || num2 == 0) {
+			throw std::invalid_argument("Cannot compute Bezout coefficients when one of the inputs is zero.");
+		}
+		auto [coef1, coef2] = MathUtils::bezoutHelper(std::abs(num1), std::abs(num2));
+		N sign1 = (num1 > 0) ? 1 : -1;
+		N sign2 = (num2 > 0) ? 1 : -1;
+		return std::make_pair(coef1 * sign1, coef2 * sign2);
+	}
 }
 
 export template<typename N>

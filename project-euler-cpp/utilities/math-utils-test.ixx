@@ -105,3 +105,43 @@ BOOST_AUTO_TEST_CASE(it_returns_a_nonnegative_value_strictly_less_than_the_modul
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+
+BOOST_AUTO_TEST_SUITE(MathUtils_bezout)
+
+BOOST_AUTO_TEST_CASE(it_works_for_an_input_where_one_of_the_numbers_is_1) {
+	auto [s, t] = MathUtils::bezout<int>(15, 1);
+	BOOST_CHECK_EQUAL(15 * s + t, 1);
+}
+BOOST_AUTO_TEST_CASE(it_works_for_an_input_where_the_numbers_are_coprime) {
+	int a = 3 * 11;
+	int b = 5 * 13 * 17;
+	auto [s, t] = MathUtils::bezout<int>(a, b);
+	BOOST_CHECK_EQUAL(a * s + b * t, 1);
+}
+BOOST_AUTO_TEST_CASE(it_works_for_an_input_where_the_numbers_are_not_coprime) {
+	int a = 3 * 5 * 7;
+	int b = 5 * 7 * 19;
+	auto [s, t] = MathUtils::bezout<int>(a, b);
+	BOOST_CHECK_EQUAL(a * s + b * t, 5 * 7);
+}
+BOOST_AUTO_TEST_CASE(it_works_for_an_input_where_the_first_number_is_negative) {
+	int a = -(3 * 11);
+	int b = 5 * 13 * 17;
+	auto [s, t] = MathUtils::bezout<int>(a, b);
+	BOOST_CHECK_EQUAL(a * s + b * t, 1);
+}
+BOOST_AUTO_TEST_CASE(it_works_for_an_input_where_the_second_number_is_negative) {
+	int a = 3 * 11;
+	int b = -(5 * 13 * 17);
+	auto [s, t] = MathUtils::bezout<int>(a, b);
+	BOOST_CHECK_EQUAL(a * s + b * t, 1);
+}
+BOOST_AUTO_TEST_CASE(it_works_for_an_input_where_both_numbers_are_negative) {
+	int a = -(3 * 11);
+	int b = -(5 * 13 * 17);
+	auto [s, t] = MathUtils::bezout<int>(a, b);
+	BOOST_CHECK_EQUAL(a * s + b * t, 1);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
