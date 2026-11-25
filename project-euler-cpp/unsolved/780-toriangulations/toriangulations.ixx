@@ -107,33 +107,20 @@ namespace Problem780 {
 					count++;
 					if (x1 < y1 / 2) { count++; }
 				}
-
+				return count;
 			}
 			else {
-				for (const long long oddDivisor : Problem780::cache.divisors(oddProduct)) {
-					const long long x1Floor = (oddDivisor - 1) / 2;
-					if (2 * x1Floor + 1 < 2 * min) { continue; }
-					if (2 * x1Floor + 1 > 2 * max) { break; }
-
-					count++;
-					if (2 * x1Floor + 1 < y1) { count++; }
-				}
+				const long long numPositive = Problem780::divisorsInRange(2 * min, std::min<double>(2 * max, y1 - 1), oddProduct);
+				const long long numNegative = Problem780::divisorsInRange(2 * min, 2 * max, oddProduct);
+				return Modular<long long, modulo>{ numPositive + numNegative };
 			}
-			return count;
 		}
 		else {
 			/* y1 and y2 are both odd */
 			const long long yProduct = std::abs(3 * y1 * y2);
-			long long count = 0;
-			for (const long long divisor1 : Problem780::cache.divisors(yProduct)) {
-				const long long x1Floor = (divisor1 - 1) / 2;
-				if (2 * x1Floor + 1 < 2 * min) { continue; }
-				if (2 * x1Floor + 1 > 2 * max) { break; }
-
-				count++;
-				if (2 * x1Floor + 1 < y1) { count++; }
-			}
-			return count;
+			const long long numPositive = Problem780::divisorsInRange(2 * min, std::min<double>(2 * max, y1 - 1), yProduct);
+			const long long numNegative = Problem780::divisorsInRange(2 * min, 2 * max, yProduct);
+			return Modular<long long, modulo>{ numPositive + numNegative };
 		}
 	}
 	export template<long long modulo>
