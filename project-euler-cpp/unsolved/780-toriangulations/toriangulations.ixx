@@ -57,7 +57,7 @@ namespace Problem780 {
 
 		long long count = 0;
 		if (max - min < LINEAR_SEARCH_CUTOFF) {
-			for (long long i = min; i <= max; i++) {
+			for (long long i = std::max(1LL, min); i <= max; i++) {
 				if (num % i == 0) { count++; }
 			}
 		}
