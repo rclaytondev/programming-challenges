@@ -157,4 +157,10 @@ namespace Problem780 {
 		auto overcounted = Problem780::duplicates<modulo>(maxTriangles);
 		return trivial + nontrivial - overcounted;
 	}
+
+	
+	export void run() {
+		auto answer = Problem780::toriangulations<1'000'000'007>(500'000);
+		std::cout << "Answer: " << answer << "\n";
+	}
 }
