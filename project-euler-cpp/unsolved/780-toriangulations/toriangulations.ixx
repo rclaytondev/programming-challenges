@@ -3,6 +3,7 @@ export module Problem780;
 import std;
 import Modular;
 import MathUtils;
+import DivisorCache;
 
 namespace Problem780 {
 	export template<long long modulo>
@@ -49,10 +50,103 @@ namespace Problem780 {
 	}
 
 
+	DivisorCache<long long> cache{ 1 };
+
+	long long divisorsInRange(long long min, long long max, long long num) {
+		const long long LINEAR_SEARCH_CUTOFF = 8;
+
+		long long count = 0;
+		if (max - min < LINEAR_SEARCH_CUTOFF) {
+			for (long long i = min; i <= max; i++) {
+				if (num % i == 0) { count++; }
+			}
+		}
+		else {
+			for (const auto divisor : Problem780::cache.divisors(num)) {
+				if (divisor < min) { continue; }
+				if (divisor > max) { break; }
+				count++;
+			}
+		}
+		return count;
+	}
+	long long divisorsInRange(double min, double max, long long num) {
+		return Problem780::divisorsInRange(static_cast<long long>(std::ceil(min)), static_cast<long long>(std::floor(max)), num);
+	}
+
+	long long remove2s(long long num) {
+		while (num % 2 == 0) { num /= 2; }
+		return num;
+	}
+	
+	export template<long long modulo>
+	Modular<long long, modulo> duplicatesByRow(long long y1, long long y2, long long maxTriangles) {
+		const double k1 = y1 / 2.0;
+		const double k2 = y2 / 2.0;
+		const double maxAreaSq = 3.0 * static_cast<double>(maxTriangles * maxTriangles) / 16.0;
+		const double bound = maxAreaSq / 3.0 - 6.0 * (k1 * k1 * k2 * k2);
+		const double discriminant = bound * bound - 36.0 * (k1 * k1 * k1 * k1) * (k2 * k2 * k2 * k2);
+		const double min = std::sqrt((bound - std::sqrt(discriminant)) / (2 * k2 * k2));
+		const double max = std::sqrt((bound + std::sqrt(discriminant)) / (2 * k2 * k2));
+		if (y1 % 2 == 0 && y2 % 2 == 0) {
+			const long long yProduct = std::abs(3 * (y1 / 2) * (y2 / 2));
+			const long long numPositive = Problem780::divisorsInRange(min, std::min<double>(max, y1 / 2 - 1), yProduct);
+			const long long numNegative = Problem780::divisorsInRange(min, max, yProduct);
+			return Modular<long long, modulo>{ numPositive + numNegative };
+		}
+		else if ((y1 % 2 == 0) != (y2 % 2 == 0)) {
+			const long long yProduct = std::abs(3 * y1 * y2);
+			const long long oddProduct = Problem780::remove2s(yProduct);
+			long long count = 0;
+			if (y1 % 2 == 0) {
+				for (const long long oddDivisor : Problem780::cache.divisors(oddProduct)) {
+					const long long x1 = (yProduct / oddDivisor) / 2;
+					if (x1 > max) { continue; }
+					if (x1 < min) { break; }
+
+					count++;
+					if (x1 < y1 / 2) { count++; }
+				}
+
+			}
+			else {
+				for (const long long oddDivisor : Problem780::cache.divisors(oddProduct)) {
+					const long long x1Floor = (oddDivisor - 1) / 2;
+					if (2 * x1Floor + 1 < 2 * min) { continue; }
+					if (2 * x1Floor + 1 > 2 * max) { break; }
+
+					count++;
+					if (2 * x1Floor + 1 < y1) { count++; }
+				}
+			}
+			return count;
+		}
+		else {
+			/* y1 and y2 are both odd */
+			const long long yProduct = std::abs(3 * y1 * y2);
+			long long count = 0;
+			for (const long long divisor1 : Problem780::cache.divisors(yProduct)) {
+				const long long x1Floor = (divisor1 - 1) / 2;
+				if (2 * x1Floor + 1 < 2 * min) { continue; }
+				if (2 * x1Floor + 1 > 2 * max) { break; }
+
+				count++;
+				if (2 * x1Floor + 1 < y1) { count++; }
+			}
+			return count;
+		}
+	}
 	export template<long long modulo>
 	Modular<long long, modulo> duplicates(long long maxTriangles) {
-		// TOOD: implement
-		return 0LL;
+		Problem780::cache = DivisorCache<long long>{ maxTriangles };
+		Modular<long long, modulo> duplicates = 0;
+		const long long halfTri = maxTriangles / 2;
+		for (long long y1 = 1; y1 * y1 <= halfTri * halfTri; y1++) {
+			for (long long y2 = 1; 3 * y1 * y1 * y2 * y2 <= halfTri * halfTri; y2++) {
+				duplicates += Problem780::duplicatesByRow<modulo>(y1, -y2, maxTriangles);
+			}
+		}
+		return duplicates;
 	}
 
 
