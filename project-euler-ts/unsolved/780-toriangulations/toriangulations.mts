@@ -78,7 +78,7 @@ export class SqrtMultipleAdder {
 		const max = coef.multiply(new Rational(numTerms + 1)).ceil() - 1;
 		const term1 = numTerms * (max + 1);
 		const term2 = SqrtMultipleAdder.naiveRationalSum(coef.inverse(), max, "floor");
-		return term1 + term2;
+		return term1 - term2;
 	}
 }
 
