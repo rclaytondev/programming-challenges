@@ -69,16 +69,13 @@ export class SqrtMultipleAdder {
 
 		const floor = coef.floor();
 		const remainder = coef.subtract(new Rational(floor));
-		if(remainder.numerator === 0) {
-			return floor * numTerms * (numTerms + 1) / 2;
-		}
 		const term1 = floor * numTerms * (numTerms + 1) / 2;
-		const term2 = (numTerms + 1) * remainder.multiply(new Rational(numTerms + 1)).floor();
-		const inverse = remainder.inverse();
-		const term3 = SqrtMultipleAdder.rationalSum(
-			inverse, 
-			inverse.multiply(new Rational(numTerms + 1)).floor(),
-		);
+		if(remainder.numerator === 0) {
+			return term1;
+		}
+		const max = remainder.multiply(new Rational(numTerms + 1)).ceil() - 1;
+		const term2 = numTerms * (max + 1);
+		const term3 = SqrtMultipleAdder.naiveRationalSum(remainder.inverse(), max, "floor");
 		return term1 + term2 + term3;
 	}
 }
