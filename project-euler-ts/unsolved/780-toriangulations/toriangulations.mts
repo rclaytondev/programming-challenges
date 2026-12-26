@@ -52,7 +52,7 @@ export class SqrtMultipleAdder {
 			return sqrt * numTerms * (numTerms + 1) / 2;
 		}
 
-		const convergent = SqrtMultipleAdder.getConvergent(numberInSqrt, numberInSqrt + 1);
+		const convergent = SqrtMultipleAdder.getConvergent(numberInSqrt, numTerms + 1);
 		return SqrtMultipleAdder.rationalSum(convergent, numTerms);
 	}
 
