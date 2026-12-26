@@ -68,15 +68,17 @@ export class SqrtMultipleAdder {
 		if(numTerms < 1) { return 0; }
 
 		const floor = coef.floor();
-		const remainder = coef.subtract(new Rational(floor));
-		const term1 = floor * numTerms * (numTerms + 1) / 2;
-		if(remainder.numerator === 0) {
-			return term1;
+		if(floor > 0) {
+			const remainder = coef.subtract(new Rational(floor));
+			return floor * numTerms * (numTerms + 1) / 2 + SqrtMultipleAdder.rationalSum(remainder, numTerms);
 		}
-		const max = remainder.multiply(new Rational(numTerms + 1)).ceil() - 1;
-		const term2 = numTerms * (max + 1);
-		const term3 = SqrtMultipleAdder.naiveRationalSum(remainder.inverse(), max, "floor");
-		return term1 + term2 + term3;
+		if(coef.numerator === 0) {
+			return 0;
+		}
+		const max = coef.multiply(new Rational(numTerms + 1)).ceil() - 1;
+		const term1 = numTerms * (max + 1);
+		const term2 = SqrtMultipleAdder.naiveRationalSum(coef.inverse(), max, "floor");
+		return term1 + term2;
 	}
 }
 
