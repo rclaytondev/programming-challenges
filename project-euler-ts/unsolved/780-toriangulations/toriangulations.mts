@@ -53,7 +53,7 @@ export class SqrtMultipleAdder {
 		}
 
 		const convergent = SqrtMultipleAdder.getConvergent(numberInSqrt, numTerms + 1);
-		return SqrtMultipleAdder.rationalSum(convergent, numTerms);
+		return SqrtMultipleAdder.rationalSum(convergent, numTerms, "ceil");
 	}
 
 	static naiveRationalSum(coef: Rational, numTerms: number, mode: "floor" | "ceil") {
@@ -64,20 +64,24 @@ export class SqrtMultipleAdder {
 		return sum;
 	}
 
-	static rationalSum(coef: Rational, numTerms: number): number {
+	static rationalSum(coef: Rational, numTerms: number, mode: "floor" | "ceil"): number {
 		if(numTerms < 1) { return 0; }
 
 		const floor = coef.floor();
 		if(floor > 0) {
 			const remainder = coef.subtract(new Rational(floor));
-			return floor * numTerms * (numTerms + 1) / 2 + SqrtMultipleAdder.rationalSum(remainder, numTerms);
+			return floor * numTerms * (numTerms + 1) / 2 + SqrtMultipleAdder.rationalSum(remainder, numTerms, mode);
 		}
 		if(coef.numerator === 0) {
 			return 0;
 		}
+		if(mode === "floor") {
+			const multiples = Math.floor(numTerms / coef.denominator);
+			return SqrtMultipleAdder.rationalSum(coef, numTerms, "ceil") - numTerms + multiples;
+		}
 		const max = coef.multiply(new Rational(numTerms + 1)).ceil() - 1;
 		const term1 = numTerms * (max + 1);
-		const term2 = SqrtMultipleAdder.naiveRationalSum(coef.inverse(), max, "floor");
+		const term2 = SqrtMultipleAdder.rationalSum(coef.inverse(), max, "floor");
 		return term1 - term2;
 	}
 }
