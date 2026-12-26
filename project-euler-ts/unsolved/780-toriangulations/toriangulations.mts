@@ -29,8 +29,8 @@ export class SqrtMultipleAdder {
 
 	static getConvergent(numberInSqrt: number, minDenominator: number) {
 		for(const convergent of SqrtMultipleAdder.convergents(numberInSqrt)) {
-			const underApproximation = convergent.numerator ** 2 <= numberInSqrt * convergent.denominator ** 2;
-			if(underApproximation && convergent.denominator >= minDenominator) {
+			const overApproximation = convergent.numerator ** 2 >= numberInSqrt * convergent.denominator ** 2;
+			if(overApproximation && convergent.denominator >= minDenominator) {
 				return convergent;
 			}
 		}
