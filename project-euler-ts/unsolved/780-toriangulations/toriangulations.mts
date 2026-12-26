@@ -2,10 +2,31 @@ import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
 import { Utils } from "../../../utils-ts/modules/Utils.mjs";
 import { PeriodicSet } from "../../project-specific-utilities/PeriodicSet.mjs";
+import { Problem64 } from "../../solved/64-odd-period-square-roots/odd-period-square-roots.mjs";
 import { GeneratedIterable } from "../275-balanced-sculptures/GeneratedIterable.mjs";
 import { CountArray } from "./CountArray.mjs";
 import { DivisorCache } from "./DivisorCache.mjs";
 import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToriangulation.mjs";
+
+export class SqrtMultipleAdder {
+	static *convergents(numberInSqrt: number) {
+		const denominators = Problem64.continuedFraction(numberInSqrt);
+		const [denom0] = denominators.next().value!;
+		const [denom1] = denominators.next().value!;
+		let previous = new Rational(denom0);
+		let current = new Rational(denom1 * denom0 + 1, denom1);
+		yield previous;
+		yield current;
+		for(const [denominator] of denominators) {
+			const next = new Rational(
+				denominator * current.numerator + previous.numerator,
+				denominator * current.denominator + previous.denominator,
+			);
+			yield next;
+			[previous, current] = [current, next];
+		}
+	}
+}
 
 export class Problem780 {
 	static nontrivialToriangulations(maxTriangles: number, modulo: number): number {

@@ -1,8 +1,10 @@
 import { describe, it } from "mocha";
-import { Problem780 } from "./toriangulations.mjs";
+import { Problem780, SqrtMultipleAdder } from "./toriangulations.mjs";
 import { assert } from "chai";
 import { DivisorCache } from "./DivisorCache.mjs";
 import { DifferentYToriangulation } from "./toriangulation-types/DifferentYToriangulation.mjs";
+import { GenUtils } from "../../../utils-ts/modules/core-extensions/GenUtils.mjs";
+import { Rational } from "../../../utils-ts/modules/math/Rational.mjs";
 
 describe("Problem780.numToriangulations", () => {
 	it("can compute the number of toriangulations with at most 4 triangles", () => {
@@ -70,6 +72,29 @@ describe("DivisorCache", () => {
 			[1, 3],
 			[1, 2, 4],
 			[1, 5],
+		]);
+	});
+});
+
+describe("SqrtMultipleAdder", () => {
+	it("can compute the convergents of sqrt(2)", () => {
+		const convergents = [...GenUtils.slice(SqrtMultipleAdder.convergents(2), 0, 5)];
+		assert.deepEqual(convergents, [
+			new Rational(1),
+			new Rational(3, 2),
+			new Rational(7, 5),
+			new Rational(17, 12),
+			new Rational(41, 29),
+		]);
+	});
+	it("can compute the convergents of sqrt(12)", () => {
+		const convergents = [...GenUtils.slice(SqrtMultipleAdder.convergents(12), 0, 5)];
+		assert.deepEqual(convergents, [
+			new Rational(3),
+			new Rational(7, 2),
+			new Rational(45, 13),
+			new Rational(97, 28),
+			new Rational(627, 181),
 		]);
 	});
 });
