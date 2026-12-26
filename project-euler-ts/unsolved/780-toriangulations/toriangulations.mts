@@ -26,6 +26,61 @@ export class SqrtMultipleAdder {
 			[previous, current] = [current, next];
 		}
 	}
+
+	static getConvergent(numberInSqrt: number, minDenominator: number) {
+		for(const convergent of SqrtMultipleAdder.convergents(numberInSqrt)) {
+			const underApproximation = convergent.numerator ** 2 <= numberInSqrt * convergent.denominator ** 2;
+			if(underApproximation && convergent.denominator >= minDenominator) {
+				return convergent;
+			}
+		}
+		throw new Error("Unreachable.");
+	}
+
+	static naiveSum(numberInSqrt: number, numTerms: number) {
+		const sqrt = Math.sqrt(numberInSqrt);
+		let sum = 0;
+		for(let n = 1; n <= numTerms; n ++) {
+			sum += Math.ceil(sqrt * n);
+		}
+		return sum;
+	}
+
+	static sum(numberInSqrt: number, numTerms: number) {
+		const sqrt = Math.round(Math.sqrt(numberInSqrt));
+		if(sqrt ** 2 === numberInSqrt) {
+			return sqrt * numTerms * (numTerms + 1) / 2;
+		}
+
+		const convergent = SqrtMultipleAdder.getConvergent(numberInSqrt, numberInSqrt + 1);
+		return SqrtMultipleAdder.rationalSum(convergent, numTerms);
+	}
+
+	static naiveRationalSum(coef: Rational, numTerms: number, mode: "floor" | "ceil") {
+		let sum = 0;
+		for(let n = 1; n <= numTerms; n ++) {
+			sum += coef.multiply(new Rational(n))[mode]();
+		}
+		return sum;
+	}
+
+	static rationalSum(coef: Rational, numTerms: number): number {
+		if(numTerms < 1) { return 0; }
+
+		const floor = coef.floor();
+		const remainder = coef.subtract(new Rational(floor));
+		if(remainder.numerator === 0) {
+			return floor * numTerms * (numTerms + 1) / 2;
+		}
+		const term1 = floor * numTerms * (numTerms + 1) / 2;
+		const term2 = (numTerms + 1) * remainder.multiply(new Rational(numTerms + 1)).floor();
+		const inverse = remainder.inverse();
+		const term3 = SqrtMultipleAdder.rationalSum(
+			inverse, 
+			inverse.multiply(new Rational(numTerms + 1)).floor(),
+		);
+		return term1 + term2 + term3;
+	}
 }
 
 export class Problem780 {

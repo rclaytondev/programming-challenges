@@ -76,7 +76,7 @@ describe("DivisorCache", () => {
 	});
 });
 
-describe("SqrtMultipleAdder", () => {
+describe("SqrtMultipleAdder.convergents", () => {
 	it("can compute the convergents of sqrt(2)", () => {
 		const convergents = [...GenUtils.slice(SqrtMultipleAdder.convergents(2), 0, 5)];
 		assert.deepEqual(convergents, [
@@ -96,5 +96,21 @@ describe("SqrtMultipleAdder", () => {
 			new Rational(97, 28),
 			new Rational(627, 181),
 		]);
+	});
+});
+
+describe("SqrtMultipleAdder.sum", () => {
+	it("computes the sum of the ceilings of multiples of a square root, giving the same result as the naive algorithm", () => {
+		for(let numTerms = 1; numTerms < 75; numTerms ++) {
+			for(let numberInSqrt = 1; numberInSqrt < 10; numberInSqrt ++) {
+				// if(numberInSqrt === 2 && numTerms === 1) { debugger; }
+				const actual = SqrtMultipleAdder.sum(numberInSqrt, numTerms);
+				const expected = SqrtMultipleAdder.naiveSum(numberInSqrt, numTerms);
+				assert.equal(
+					actual, expected,
+					`When summing multiples of sqrt(${numberInSqrt}) with ${numTerms} terms, expected ${expected} but got ${actual}.`,
+				);
+			}
+		}
 	});
 });
