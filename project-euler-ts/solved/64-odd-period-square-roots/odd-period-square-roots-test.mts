@@ -1,5 +1,5 @@
 import { assert } from "chai";
-import { sqrtContinuedFractionPeriod } from "./odd-period-square-roots.mjs";
+import { Problem64 } from "./odd-period-square-roots.mjs";
 
 describe("sqrtContinuedFractionPeriod", () => {
 	const cases: [number, number][] = [
@@ -16,7 +16,7 @@ describe("sqrtContinuedFractionPeriod", () => {
 	];
 	for(const [input, expected] of cases) {
 		it(`outputs ${expected} for an input of ${input}`, () => {
-			const result = sqrtContinuedFractionPeriod(input);
+			const result = Problem64.sqrtContinuedFractionPeriod(input);
 			assert.equal(result, expected);
 		});
 	}
