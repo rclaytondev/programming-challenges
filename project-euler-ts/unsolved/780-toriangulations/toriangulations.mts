@@ -115,7 +115,7 @@ export class Problem780 {
 		const halfTri = Math.floor(maxTriangles / 2);
 		for(let y1 = 1; 3 * y1 ** 2 <= halfTri ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= halfTri ** 2; y2 ++) {
-				const triangleStep = Problem780.triangleStep(y1, -y2);
+				const triangleStep = MathUtils.gcd(y1, -y2);
 				const first = Math.ceil(Math.sqrt(3) * y1 * y2);
 				const firstMultiple = triangleStep * Math.ceil(first / triangleStep);
 				const lastMultiple = PeriodicSet.lastLeq(halfTri, 0, triangleStep);
@@ -127,13 +127,6 @@ export class Problem780 {
 		const duplicates = Problem780.duplicates(maxTriangles, modulo);
 		return MathUtils.generalizedModulo(toriangulations - duplicates, modulo);
 	}
-	static triangleStep(y1: number, y2: number) {
-		return MathUtils.gcd(y1, y2);
-	}
-	static isToriangulationValid(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
-		const generator = Problem780.triangleStep(y1, y2);
-		return triangles % (2 * generator) === 0;
-	}
 	static naiveDuplicates(maxTriangles: number, returnList: boolean) {
 		/*
 		Returns the number of pairs of orthogonal translational symmetries ((x1, y1), (x2, y2)) of the standard tiling such that:
@@ -144,7 +137,7 @@ export class Problem780 {
 		const duplicates = new CountArray<DifferentYToriangulation>(returnList);
 		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
-				const triangleStep = Problem780.triangleStep(y1, -y2);
+				const triangleStep = MathUtils.gcd(y1, -y2);
 				const last = PeriodicSet.lastLeq(maxTriangles, 0, triangleStep);
 				for(let triangles = last; (triangles / 2) ** 2 >= 3 * (y1 * y2) ** 2; triangles -= triangleStep) {
 					for(const triangleSign of [1, -1]) {

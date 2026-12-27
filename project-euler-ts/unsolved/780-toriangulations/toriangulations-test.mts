@@ -29,12 +29,6 @@ describe("DifferentYToriangulation.rotate60", () => {
 	});
 });
 
-describe("Problem780.isToriangulationValid", () => {
-	it("returns false when the parameters do not produce symmetries of a tiling", () => {
-		assert.isFalse(Problem780.isToriangulationValid(2, -2, 1, 22));
-	});
-});
-
 describe("Problem780.duplicates", () => {
 	it("works for an input of 4", () => {
 		const duplicates = Problem780.duplicates(4, 1_000_000_007);
