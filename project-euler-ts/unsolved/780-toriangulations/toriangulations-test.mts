@@ -113,3 +113,15 @@ describe("SqrtMultipleAdder.sum", () => {
 		}
 	});
 });
+
+describe("Problem780.numsWithProduct", () => {
+	it("returns the number of ordered pairs of positive integers whose product does not exceed the given maximum", () => {
+		assert.equal(Problem780.numsWithProduct(1), 1);
+		assert.equal(Problem780.numsWithProduct(2), 3);
+		assert.equal(Problem780.numsWithProduct(3), 5);
+		assert.equal(Problem780.numsWithProduct(4), 8);
+		assert.equal(Problem780.numsWithProduct(5), 10);
+		assert.equal(Problem780.numsWithProduct(6), 14);
+		assert.equal(Problem780.numsWithProduct(7), 16);
+	});
+});
