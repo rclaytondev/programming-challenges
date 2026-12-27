@@ -89,10 +89,10 @@ export class SqrtMultipleAdder {
 export class Problem780 {
 	static numsWithProduct(maxProduct: number) {
 		let count = 0;
-		for(let i = 1; i <= maxProduct; i ++) {
-			count += Math.floor(maxProduct / i);
+		for(let i = 1; i * i <= maxProduct; i ++) {
+			count += 2 * (Math.floor(maxProduct / i) - i + 1);
 		}
-		return count;
+		return count - Math.floor(Math.sqrt(maxProduct));
 	}
 
 	static nontrivialToriangulations(maxTriangles: number, modulo: number): number {
