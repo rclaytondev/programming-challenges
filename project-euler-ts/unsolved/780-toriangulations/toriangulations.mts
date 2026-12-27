@@ -87,19 +87,28 @@ export class SqrtMultipleAdder {
 }
 
 export class Problem780 {
+	static numsWithProduct(maxProduct: number) {
+		let count = 0;
+		for(let i = 1; i <= maxProduct; i ++) {
+			count += Math.floor(maxProduct / i);
+		}
+		return count;
+	}
+
 	static nontrivialToriangulations(maxTriangles: number, modulo: number): number {
 		/*
 		Returns the number of toriangulations coming from orthogonal pairs of translational symmetries that have different y-values.
 		*/
 		maxTriangles = 2 * Math.floor(maxTriangles / 2);
 		let toriangulations = 0;
+		toriangulations += 4 * Problem780.numsWithProduct(Math.floor(maxTriangles / Math.sqrt(12)));
 		for(let y1 = 1; 3 * y1 ** 2 <= (maxTriangles / 2) ** 2; y1 ++) {
 			for(let y2 = 1; 3 * (y1 * y2) ** 2 <= (maxTriangles / 2) ** 2; y2 ++) {
 				const triangleStep = Problem780.triangleStep(y1, -y2);
 				const first = Math.ceil(Math.sqrt(12) * y1 * y2);
 				const firstMultiple = triangleStep * Math.ceil(first / triangleStep);
 				const lastMultiple = PeriodicSet.lastLeq(maxTriangles, 0, triangleStep);
-				const numMultiples = (lastMultiple - firstMultiple) / triangleStep + 1;
+				const numMultiples = (lastMultiple - firstMultiple) / triangleStep;
 				toriangulations += numMultiples * 4;
 				toriangulations %= modulo;
 			}
