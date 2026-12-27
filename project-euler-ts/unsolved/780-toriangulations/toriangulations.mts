@@ -127,13 +127,7 @@ export class Problem780 {
 		return MathUtils.generalizedModulo(toriangulations - duplicates, modulo);
 	}
 	static triangleStep(y1: number, y2: number) {
-		const [s1, s2] = MathUtils.bezoutCoefficients(y1, y2);
-		const gcd = s1 * y1 + s2 * y2;
-		const k1 = y1 / gcd;
-		const k2 = y2 / gcd;
-		const generator1 = y2 / MathUtils.gcd(y2, 1 - s1 * k1);
-		const generator2 = y2 / MathUtils.gcd(y2, s1 * k2);
-		return 2 * MathUtils.lcm(generator1, generator2);
+		return 2 * MathUtils.gcd(y1, y2);
 	}
 	static isToriangulationValid(y1: number, y2: number, xSign: 1 | -1, triangles: number) {
 		const generator = Problem780.triangleStep(y1, y2);
