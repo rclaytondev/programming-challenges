@@ -1,48 +1,48 @@
 module.exports = {
 	"env": {
 		"es2021": true,
-		"node": true
+		"node": true,
 	},
 	"extends": [
 		"eslint:recommended",
-		"plugin:@typescript-eslint/recommended"
+		"plugin:@typescript-eslint/recommended",
 	],
 	"parser": "@typescript-eslint/parser",
 	"parserOptions": {
 		"ecmaVersion": 12,
-		"sourceType": "module"
+		"sourceType": "module",
 	},
 	"plugins": [
-		"@typescript-eslint"
+		"@typescript-eslint",
 	],
 	"rules": {
 		"indent": [
 			"error",
 			"tab",
-			{ "MemberExpression": 0, "flatTernaryExpressions": true }
+			{ "MemberExpression": 0, "flatTernaryExpressions": true },
 		],
 		"linebreak-style": [
-			"error",
-			"windows"
+			"off",
+			"windows",
 		],
 		"quotes": [
 			"error",
-			"double"
+			"double",
 		],
 		"semi": [
 			"error",
-			"always"
+			"always",
 		],
 		"no-unused-vars": [
 			"off",
-			{ "argsIgnorePattern": "^_"}
+			{ "argsIgnorePattern": "^_"},
 		],
 		"@typescript-eslint/no-unused-vars": [
 			"error",
 			{
 				"argsIgnorePattern": "^_",
 				"destructuredArrayIgnorePattern": "^_",
-			}
+			},
 		],
 		"no-multi-spaces": ["error"],
 		"comma-dangle": ["error", "always-multiline"],
@@ -51,6 +51,6 @@ module.exports = {
 		"template-curly-spacing": ["error", "never"],
 		"func-style": ["error", "expression"],
 		"no-constant-condition": ["error", { "checkLoops": false }],
-		"no-console": ["error"]
-	}
+		"no-console": ["error"],
+	},
 };
