@@ -125,3 +125,18 @@ describe("Problem780.numsWithProduct", () => {
 		assert.equal(Problem780.numsWithProduct(7), 16);
 	});
 });
+
+describe("Problem780.coprimePairs", () => {
+	it("returns the number of ordered pairs of positive integers whose product does not exceed the given maximum", () => { 
+		assert.equal(Problem780.coprimePairs(1), 1);
+		assert.equal(Problem780.coprimePairs(2), 3);
+		assert.equal(Problem780.coprimePairs(3), 5);
+		assert.equal(Problem780.coprimePairs(4), 7);
+		assert.equal(Problem780.coprimePairs(5), 9);
+		assert.equal(Problem780.coprimePairs(6), 13);
+		assert.equal(Problem780.coprimePairs(7), 15);
+		assert.equal(Problem780.coprimePairs(8), 17);
+		assert.equal(Problem780.coprimePairs(9), 19);
+		assert.equal(Problem780.coprimePairs(10), 23);
+	});
+});

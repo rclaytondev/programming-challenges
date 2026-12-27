@@ -94,6 +94,16 @@ export class Problem780 {
 		}
 		return count - Math.floor(Math.sqrt(maxProduct));
 	}
+	static coprimePairs(maxProduct: number): number {
+		// TODO: memoize if necessary (it probably is necessary)
+		if(maxProduct <= 0) { return 0; }
+		const allPairs = Problem780.numsWithProduct(maxProduct);
+		let notCoprime = 0;
+		for(let gcd = 2; gcd * gcd <= maxProduct; gcd ++) {
+			notCoprime += Problem780.coprimePairs(Math.floor(maxProduct / (gcd * gcd)));
+		}
+		return allPairs - notCoprime;
+	}
 
 	static nontrivialToriangulations(maxTriangles: number, modulo: number): number {
 		/*
